@@ -27,9 +27,7 @@ private theorem hasDerivAt_log_atanh {u : ℝ} (hu : |u| < 1) :
     HasDerivAt (fun t => Real.log ((1 + t) / (1 - t))) (2 / (1 - u ^ 2)) u := by
   have h1 : 0 < 1 + u := by linarith [(abs_lt.mp hu).1]
   have h2 : 0 < 1 - u := by linarith [(abs_lt.mp hu).2]
-  have hq : HasDerivAt (fun t => (1 + t) / (1 - t))
-      ((1 * (1 - u) - (1 + u) * (-1)) / (1 - u) ^ 2) u := by
-    exact ((hasDerivAt_id u).const_add 1).div
+  have hq := ((hasDerivAt_id u).const_add 1).div
       ((hasDerivAt_id u).const_sub 1) (ne_of_gt h2)
   have hlog := hq.log (ne_of_gt (div_pos h1 h2))
   convert hlog using 1
@@ -44,7 +42,7 @@ private theorem hasDerivAt_atanhPoly5 (u : ℝ) :
     ((hasDerivAt_pow 7 u).div_const 7)).add
     ((hasDerivAt_pow 9 u).div_const 9)).const_mul 2)
   convert h using 1
-  norm_num
+  push_cast
   ring
 
 private theorem hasDerivAt_atanhPoly6 (u : ℝ) :
@@ -56,7 +54,7 @@ private theorem hasDerivAt_atanhPoly6 (u : ℝ) :
     ((hasDerivAt_pow 9 u).div_const 9)).add
     ((hasDerivAt_pow 11 u).div_const 11)).const_mul 2)
   convert h using 1
-  norm_num
+  push_cast
   ring
 
 private theorem log_atanh_ge_poly5 {u : ℝ} (hu0 : 0 ≤ u) (hu1 : u < 1) :
@@ -73,8 +71,10 @@ private theorem log_atanh_ge_poly5 {u : ℝ} (hu0 : 0 ≤ u) (hu1 : u < 1) :
   have hmono : MonotoneOn f (Set.Icc 0 u) := by
     apply monotoneOn_of_deriv_nonneg (convex_Icc 0 u)
     · exact fun t ht => (hdiff t ht).continuousAt.continuousWithinAt
-    · exact fun t ht => (hdiff t (Set.Ioo_subset_Icc_self ht)).differentiableAt.differentiableWithinAt
-    · intro t ht
+    · rw [interior_Icc]
+      exact fun t ht => (hdiff t (Set.Ioo_subset_Icc_self ht)).differentiableAt.differentiableWithinAt
+    · rw [interior_Icc]
+      intro t ht
       rw [(hdiff t (Set.Ioo_subset_Icc_self ht)).deriv]
       have hden : 0 < 1 - t ^ 2 := by nlinarith [ht.1, ht.2]
       positivity
@@ -93,19 +93,21 @@ private theorem log_atanh_le_poly5 {u : ℝ} (hu0 : 0 ≤ u) (hu1 : u < 1) :
     intro t ht
     have habs : |t| < 1 := abs_lt.mpr ⟨by linarith [ht.1], by linarith [ht.2]⟩
     have h1mt2 : 0 < 1 - t ^ 2 := by nlinarith [ht.1, ht.2]
-    have hdg : HasDerivAt g
-        ((2 * (1 + t ^ 2 + t ^ 4 + t ^ 6 + t ^ 8) + C * (11 * t ^ 10)) - 2 / (1 - t ^ 2)) t :=
+    have hdg :=
       ((hasDerivAt_atanhPoly5 t).add ((hasDerivAt_pow 11 t).const_mul C)).sub
         (hasDerivAt_log_atanh habs)
     convert hdg using 1
     dsimp [C]
+    push_cast
     field_simp [ne_of_gt h1mu2, ne_of_gt h1mt2]
-    all_goals (try norm_num; try ring)
+    all_goals try ring
   have hmono : MonotoneOn g (Set.Icc 0 u) := by
     apply monotoneOn_of_deriv_nonneg (convex_Icc 0 u)
     · exact fun t ht => (hdiff t ht).continuousAt.continuousWithinAt
-    · exact fun t ht => (hdiff t (Set.Ioo_subset_Icc_self ht)).differentiableAt.differentiableWithinAt
-    · intro t ht
+    · rw [interior_Icc]
+      exact fun t ht => (hdiff t (Set.Ioo_subset_Icc_self ht)).differentiableAt.differentiableWithinAt
+    · rw [interior_Icc]
+      intro t ht
       rw [(hdiff t (Set.Ioo_subset_Icc_self ht)).deriv]
       have h1mt2 : 0 < 1 - t ^ 2 := by nlinarith [ht.1, ht.2]
       have hle : 1 - u ^ 2 ≤ 1 - t ^ 2 := by nlinarith [ht.1, ht.2]
@@ -132,8 +134,10 @@ private theorem log_atanh_ge_poly6 {u : ℝ} (hu0 : 0 ≤ u) (hu1 : u < 1) :
   have hmono : MonotoneOn f (Set.Icc 0 u) := by
     apply monotoneOn_of_deriv_nonneg (convex_Icc 0 u)
     · exact fun t ht => (hdiff t ht).continuousAt.continuousWithinAt
-    · exact fun t ht => (hdiff t (Set.Ioo_subset_Icc_self ht)).differentiableAt.differentiableWithinAt
-    · intro t ht
+    · rw [interior_Icc]
+      exact fun t ht => (hdiff t (Set.Ioo_subset_Icc_self ht)).differentiableAt.differentiableWithinAt
+    · rw [interior_Icc]
+      intro t ht
       rw [(hdiff t (Set.Ioo_subset_Icc_self ht)).deriv]
       have hden : 0 < 1 - t ^ 2 := by nlinarith [ht.1, ht.2]
       positivity
@@ -152,19 +156,21 @@ private theorem log_atanh_le_poly6 {u : ℝ} (hu0 : 0 ≤ u) (hu1 : u < 1) :
     intro t ht
     have habs : |t| < 1 := abs_lt.mpr ⟨by linarith [ht.1], by linarith [ht.2]⟩
     have h1mt2 : 0 < 1 - t ^ 2 := by nlinarith [ht.1, ht.2]
-    have hdg : HasDerivAt g
-        ((2 * (1 + t ^ 2 + t ^ 4 + t ^ 6 + t ^ 8 + t ^ 10) + C * (13 * t ^ 12)) - 2 / (1 - t ^ 2)) t :=
+    have hdg :=
       ((hasDerivAt_atanhPoly6 t).add ((hasDerivAt_pow 13 t).const_mul C)).sub
         (hasDerivAt_log_atanh habs)
     convert hdg using 1
     dsimp [C]
+    push_cast
     field_simp [ne_of_gt h1mu2, ne_of_gt h1mt2]
-    all_goals (try norm_num; try ring)
+    all_goals try ring
   have hmono : MonotoneOn g (Set.Icc 0 u) := by
     apply monotoneOn_of_deriv_nonneg (convex_Icc 0 u)
     · exact fun t ht => (hdiff t ht).continuousAt.continuousWithinAt
-    · exact fun t ht => (hdiff t (Set.Ioo_subset_Icc_self ht)).differentiableAt.differentiableWithinAt
-    · intro t ht
+    · rw [interior_Icc]
+      exact fun t ht => (hdiff t (Set.Ioo_subset_Icc_self ht)).differentiableAt.differentiableWithinAt
+    · rw [interior_Icc]
+      intro t ht
       rw [(hdiff t (Set.Ioo_subset_Icc_self ht)).deriv]
       have h1mt2 : 0 < 1 - t ^ 2 := by nlinarith [ht.1, ht.2]
       have hle : 1 - u ^ 2 ≤ 1 - t ^ 2 := by nlinarith [ht.1, ht.2]

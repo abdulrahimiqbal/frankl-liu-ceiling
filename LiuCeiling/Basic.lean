@@ -125,22 +125,25 @@ noncomputable def Protocol.kernel (prot : Protocol) (x y : ℝ)
     (hx0 : 0 ≤ x) (hx1 : x ≤ 1) (hy0 : 0 ≤ y) (hy1 : y ≤ 1) : ℝ :=
   binEnt (prot.couple (1 - x) (1 - y) (by linarith) (by linarith) (by linarith) (by linarith)).p00
 
-theorem Protocol.kernel_zero_left (prot : Protocol) (y : ℝ) (hy0 : 0 ≤ y) (hy1 : y ≤ 1) :
-    prot.kernel 0 y le_rfl (by norm_num) hy0 hy1 = 0 := by
+theorem Protocol.kernel_zero_left (prot : Protocol) (y : ℝ)
+    (hx0 : 0 ≤ (0 : ℝ)) (hx1 : (0 : ℝ) ≤ 1) (hy0 : 0 ≤ y) (hy1 : y ≤ 1) :
+    prot.kernel 0 y hx0 hx1 hy0 hy1 = 0 := by
   unfold Protocol.kernel
   set c := prot.couple (1 - 0) (1 - y) (by linarith) (by linarith) (by linarith) (by linarith)
   have hp : c.p00 = 0 := by linarith [c.p00_nonneg, c.p01_nonneg, c.marg1_zero]
   rw [hp, binEnt_zero]
 
-theorem Protocol.kernel_zero_right (prot : Protocol) (x : ℝ) (hx0 : 0 ≤ x) (hx1 : x ≤ 1) :
-    prot.kernel x 0 hx0 hx1 le_rfl (by norm_num) = 0 := by
+theorem Protocol.kernel_zero_right (prot : Protocol) (x : ℝ)
+    (hx0 : 0 ≤ x) (hx1 : x ≤ 1) (hy0 : 0 ≤ (0 : ℝ)) (hy1 : (0 : ℝ) ≤ 1) :
+    prot.kernel x 0 hx0 hx1 hy0 hy1 = 0 := by
   unfold Protocol.kernel
   set c := prot.couple (1 - x) (1 - 0) (by linarith) (by linarith) (by linarith) (by linarith)
   have hp : c.p00 = 0 := by linarith [c.p00_nonneg, c.p10_nonneg, c.marg2_zero]
   rw [hp, binEnt_zero]
 
-theorem Protocol.kernel_one_one (prot : Protocol) :
-    prot.kernel 1 1 (by norm_num) le_rfl (by norm_num) le_rfl = 0 := by
+theorem Protocol.kernel_one_one (prot : Protocol)
+    (hx0 : 0 ≤ (1 : ℝ)) (hx1 : (1 : ℝ) ≤ 1) (hy0 : 0 ≤ (1 : ℝ)) (hy1 : (1 : ℝ) ≤ 1) :
+    prot.kernel 1 1 hx0 hx1 hy0 hy1 = 0 := by
   unfold Protocol.kernel
   set c := prot.couple (1 - 1) (1 - 1) (by linarith) (by linarith) (by linarith) (by linarith)
   have hp : c.p00 = 1 := by
