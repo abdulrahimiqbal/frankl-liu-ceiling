@@ -17,10 +17,10 @@ namespace LiuCeiling
 
 /-! ### 1. Elementary Rational Bounds for `log ((1 + u) / (1 - u))` -/
 
-private def atanhPoly5 (u : ℝ) : ℝ :=
+private noncomputable def atanhPoly5 (u : ℝ) : ℝ :=
   2 * (u + u ^ 3 / 3 + u ^ 5 / 5 + u ^ 7 / 7 + u ^ 9 / 9)
 
-private def atanhPoly6 (u : ℝ) : ℝ :=
+private noncomputable def atanhPoly6 (u : ℝ) : ℝ :=
   2 * (u + u ^ 3 / 3 + u ^ 5 / 5 + u ^ 7 / 7 + u ^ 9 / 9 + u ^ 11 / 11)
 
 private theorem hasDerivAt_log_atanh {u : ℝ} (hu : |u| < 1) :
@@ -31,31 +31,36 @@ private theorem hasDerivAt_log_atanh {u : ℝ} (hu : |u| < 1) :
       ((hasDerivAt_id u).const_sub 1) (ne_of_gt h2)
   have hlog := hq.log (ne_of_gt (div_pos h1 h2))
   convert hlog using 1
-  field_simp [ne_of_gt h1, ne_of_gt h2]
-  all_goals try ring
+  · ext y
+    simp [Pi.div_apply]
+  · dsimp [Pi.div_apply]
+    field_simp [ne_of_gt h1, ne_of_gt h2]
+    ring
 
 private theorem hasDerivAt_atanhPoly5 (u : ℝ) :
     HasDerivAt atanhPoly5 (2 * (1 + u ^ 2 + u ^ 4 + u ^ 6 + u ^ 8)) u := by
-  unfold atanhPoly5
   have h := ((((((hasDerivAt_id u).add ((hasDerivAt_pow 3 u).div_const 3)).add
     ((hasDerivAt_pow 5 u).div_const 5)).add
     ((hasDerivAt_pow 7 u).div_const 7)).add
     ((hasDerivAt_pow 9 u).div_const 9)).const_mul 2)
   convert h using 1
-  push_cast
-  ring
+  · ext y
+    simp [atanhPoly5]
+  · push_cast
+    ring
 
 private theorem hasDerivAt_atanhPoly6 (u : ℝ) :
     HasDerivAt atanhPoly6 (2 * (1 + u ^ 2 + u ^ 4 + u ^ 6 + u ^ 8 + u ^ 10)) u := by
-  unfold atanhPoly6
   have h := (((((((hasDerivAt_id u).add ((hasDerivAt_pow 3 u).div_const 3)).add
     ((hasDerivAt_pow 5 u).div_const 5)).add
     ((hasDerivAt_pow 7 u).div_const 7)).add
     ((hasDerivAt_pow 9 u).div_const 9)).add
     ((hasDerivAt_pow 11 u).div_const 11)).const_mul 2)
   convert h using 1
-  push_cast
-  ring
+  · ext y
+    simp [atanhPoly6]
+  · push_cast
+    ring
 
 private theorem log_atanh_ge_poly5 {u : ℝ} (hu0 : 0 ≤ u) (hu1 : u < 1) :
     atanhPoly5 u ≤ Real.log ((1 + u) / (1 - u)) := by
@@ -212,7 +217,8 @@ theorem log_two_gt : (69314718055 / 100000000000 : ℝ) < Real.log 2 := by
     rw [Real.log_mul (by norm_num) (by norm_num), Real.log_pow]
     push_cast; ring
   rw [h2eq]
-  unfold atanhPoly6 atanhPoly5 at h43 h98
+  unfold atanhPoly6 at h43
+  unfold atanhPoly5 at h98
   norm_num at h43 h98 ⊢
   linarith
 
