@@ -322,13 +322,39 @@ theorem threePointCoupling_expectKernel_le (prot : Protocol) (m ε : ℝ)
     (hm0 : 0 ≤ m) (hm1 : m < 1) (hε0 : 0 ≤ ε) (hsum : m + ε ≤ 1) :
     (threePointCoupling m ε hm0 hm1 hε0 hsum).expectKernel prot ≤
       (ε ^ 2 / (1 - m)) * Real.log 2 := by
-  rw [C3Coupling.expectKernel]
-  change ∑ k : Fin 2, (threePointCoupling m ε hm0 hm1 hε0 hsum).lam k * _ ≤ _
-  rw [Fin.sum_univ_two]
-  dsimp [threePointCoupling, q1Prob, deltaOneProb]
-  rw [Fin.sum_univ_two, Fin.sum_univ_two, Fin.sum_univ_two, Fin.sum_univ_one, Fin.sum_univ_one]
-  dsimp
-  rw [prot.kernel_zero_left, prot.kernel_zero_left, prot.kernel_zero_right, prot.kernel_one_one]
+  set Q := q1Prob m ε hm1 hε0 hsum
+  have htop : (threePointCoupling m ε hm0 hm1 hε0 hsum).expectKernel prot =
+      (1 - m) * (∑ i : Fin 2, ∑ j : Fin 2, Q.wts i * Q.wts j *
+        prot.kernel (Q.pts i) (Q.pts j)
+          (Q.pts_nonneg i) (Q.pts_le_one i) (Q.pts_nonneg j) (Q.pts_le_one j)) +
+      m * (∑ i : Fin 1, ∑ j : Fin 1, deltaOneProb.wts i * deltaOneProb.wts j *
+        prot.kernel (deltaOneProb.pts i) (deltaOneProb.pts j)
+          (deltaOneProb.pts_nonneg i) (deltaOneProb.pts_le_one i)
+          (deltaOneProb.pts_nonneg j) (deltaOneProb.pts_le_one j)) := by
+    unfold C3Coupling.expectKernel
+    change ∑ k : Fin 2, _ = _
+    rw [Fin.sum_univ_two]
+    rfl
+  have hq1 :
+      (∑ i : Fin 2, ∑ j : Fin 2, Q.wts i * Q.wts j *
+        prot.kernel (Q.pts i) (Q.pts j)
+          (Q.pts_nonneg i) (Q.pts_le_one i) (Q.pts_nonneg j) (Q.pts_le_one j)) =
+      (ε / (1 - m)) * (ε / (1 - m)) *
+        prot.kernel (1 / 2) (1 / 2) (by norm_num) (by norm_num) (by norm_num) (by norm_num) := by
+    rw [Fin.sum_univ_two, Fin.sum_univ_two, Fin.sum_univ_two]
+    dsimp [Q, q1Prob]
+    rw [prot.kernel_zero_left, prot.kernel_zero_left, prot.kernel_zero_right]
+    ring
+  have hd1 :
+      (∑ i : Fin 1, ∑ j : Fin 1, deltaOneProb.wts i * deltaOneProb.wts j *
+        prot.kernel (deltaOneProb.pts i) (deltaOneProb.pts j)
+          (deltaOneProb.pts_nonneg i) (deltaOneProb.pts_le_one i)
+          (deltaOneProb.pts_nonneg j) (deltaOneProb.pts_le_one j)) = 0 := by
+    rw [Fin.sum_univ_one, Fin.sum_univ_one]
+    dsimp [deltaOneProb]
+    rw [prot.kernel_one_one]
+    ring
+  rw [htop, hq1, hd1]
   have hk : prot.kernel (1 / 2) (1 / 2) (by norm_num) (by norm_num) (by norm_num) (by norm_num)
       ≤ Real.log 2 := prot.kernel_le_log_two _ _ (by norm_num) (by norm_num) (by norm_num) (by norm_num)
   have h1m : 0 < 1 - m := by linarith
@@ -393,22 +419,28 @@ theorem twoPointProb_product_expectKernel_le (prot : Protocol) (m x : ℝ)
     (hm0 : 0 < m) (hmx : m ≤ x) (hx1 : x ≤ 1) :
     (C3Coupling.product (twoPointProb m x hm0 hmx hx1)).expectKernel prot ≤
       (m / x) ^ 2 * Real.log 2 := by
-  rw [C3Coupling.expectKernel]
-  dsimp [C3Coupling.product]
-  rw [Fin.sum_univ_one]
-  dsimp [twoPointProb]
-  rw [Fin.sum_univ_two, Fin.sum_univ_two, Fin.sum_univ_two]
-  dsimp
-  rw [prot.kernel_zero_left, prot.kernel_zero_left, prot.kernel_zero_right]
+  set P := twoPointProb m x hm0 hmx hx1
+  have htop : (C3Coupling.product P).expectKernel prot =
+      1 * (∑ i : Fin 2, ∑ j : Fin 2, P.wts i * P.wts j *
+        prot.kernel (P.pts i) (P.pts j)
+          (P.pts_nonneg i) (P.pts_le_one i) (P.pts_nonneg j) (P.pts_le_one j)) := by
+    unfold C3Coupling.expectKernel
+    change ∑ k : Fin 1, _ = _
+    rw [Fin.sum_univ_one]
+    rfl
+  have hp2 :
+      (∑ i : Fin 2, ∑ j : Fin 2, P.wts i * P.wts j *
+        prot.kernel (P.pts i) (P.pts j)
+          (P.pts_nonneg i) (P.pts_le_one i) (P.pts_nonneg j) (P.pts_le_one j)) =
+      (m / x) ^ 2 * prot.kernel x x (by linarith) hx1 (by linarith) hx1 := by
+    rw [Fin.sum_univ_two, Fin.sum_univ_two, Fin.sum_univ_two]
+    dsimp [P, twoPointProb]
+    rw [prot.kernel_zero_left, prot.kernel_zero_left, prot.kernel_zero_right]
+    ring
+  rw [htop, hp2, one_mul]
   have hk : prot.kernel x x (by linarith) hx1 (by linarith) hx1 ≤ Real.log 2 :=
     prot.kernel_le_log_two x x (by linarith) hx1 (by linarith) hx1
-  have hsq : 0 ≤ (m / x) ^ 2 := sq_nonneg (m / x)
-  have heq : 1 * ((1 - m / x) * (1 - m / x) * 0 + (1 - m / x) * (m / x) * 0 +
-      ((m / x) * (1 - m / x) * 0 +
-        (m / x) * (m / x) * prot.kernel x x (by linarith) hx1 (by linarith) hx1))
-      = (m / x) ^ 2 * prot.kernel x x (by linarith) hx1 (by linarith) hx1 := by ring
-  rw [heq]
-  exact mul_le_mul_of_nonneg_left hk hsq
+  exact mul_le_mul_of_nonneg_left hk (sq_nonneg (m / x))
 
 /-! ### 6. Main Universal Ceiling Theorems (Finite & Infinite Mixtures) -/
 
