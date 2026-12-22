@@ -1,0 +1,10 @@
+import LiuCeiling
+
+#print axioms LiuCeiling.independent_weight_floor
+#print axioms LiuCeiling.liu_universal_ceiling_pointwise
+#print axioms LiuCeiling.liu_universal_ceiling_unconditional
+#print axioms LiuCeiling.liu_universal_ceiling_numeric
+#print axioms LiuCeiling.independent_weight_floor_infinite
+#print axioms LiuCeiling.liu_universal_ceiling_infinite_pointwise
+#print axioms LiuCeiling.liu_universal_ceiling_infinite_unconditional
+#print axioms LiuCeiling.liu_universal_ceiling_infinite_numeric

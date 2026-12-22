@@ -1,0 +1,205 @@
+\documentclass[11pt,reqno]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[a4paper,margin=26mm]{geometry}
+\usepackage{booktabs}
+\usepackage{microtype}
+\usepackage[hidelinks]{hyperref}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\dd}{\,\mathrm{d}}
+\newcommand{\cC}{\mathcal{C}}
+\newcommand{\Ber}{\operatorname{Ber}}
+\newcommand{\conv}{\operatorname{conv}}
+
+\title[Sharp Universal Ceiling of Liu's Conditionally i.i.d.\ Framework]{The Sharp Universal Ceiling of Liu's Conditionally i.i.d.\\Framework for Frankl's Union-Closed Sets Conjecture}
+
+\author{Abdul Rahim Iqbal}
+\date{December 22, 2026}
+
+\begin{document}
+
+\begin{abstract}
+Building on Gilmer's entropy method for Frankl's union-closed sets conjecture, Liu introduced a general one-coordinate criterion combining conditionally i.i.d.\ coupling protocols over the coupling class $\cC_3(P) = \overline{\conv}\{Q^{\otimes 2}\}$. Recently, Costa and Sadhu (\texttt{arXiv:2610.02295}) combined the independent protocol with a parameterized version of Liu's Example~5 to establish $c_{\mathrm{UC}} \ge 0.3828852549667978$. They also proved two limitation results under a rank-one product relaxation $H(\Pi^{(j)}_{1-x,1-y}(0,0)) \ge \psi_j(x)\psi_j(y)$: Theorem~7.1 yields the sharp bound $\widehat c = 0.3828852599667\ldots$ for bilinearized certificates with right-hand side $\frac{m(P)}{m}\int H\dd P$, whereas Proposition~7.2 for constant-multiplier certificates $\gamma\int H\dd P$ ($\gamma > 1$) yields only the weaker ceiling $c < 0.40036117239\ldots$.
+
+We close this gap completely with a short, elementary proof showing that the exact sharp ceiling
+\[
+  \widehat c \;=\; 1 - \left(\frac{1}{2} + \frac{\max_{x\in[0,1]}\bigl(x H(x) - \tfrac{1}{2}H(x^2)\bigr)}{\log 2}\right) \;=\; 0.382885259966798\ldots
+\]
+holds universally for \emph{every} finite or infinite convex combination of the independent protocol and arbitrary conditionally i.i.d.\ protocols evaluated directly over the exact nonlinear entropy kernels $H(\Pi^{(j)}_{1-x,1-y}(0,0))$ and $\cC_3(P)$, requiring neither a rank-one product lower bound, nor continuity of the protocols, nor the bilinearized $m(P)/m$ surrogate. Thus Liu's entire conditionally i.i.d.\ convex-combination framework is exhausted to within $5.1 \times 10^{-9}$ of the already-achieved threshold. All results—including the certified numerical bound $c < 0.38288526$—are formally verified in Lean~4 with zero \texttt{sorry}s and standard axioms only.
+\end{abstract}
+
+\maketitle
+
+\section{Introduction}
+
+Frankl's union-closed sets conjecture (1979) asserts that in every finite union-closed family $\mathcal{F} \neq \{\varnothing\}$ of sets, there exists an element belonging to at least half of the sets in $\mathcal{F}$. Write $c_{\mathrm{UC}}$ for the largest universal constant $c > 0$ such that every finite union-closed family $\mathcal{F} \neq \{\varnothing\}$ contains an element of frequency at least $c$. Following Gilmer's breakthrough~\cite{gilmer} showing $c_{\mathrm{UC}} \ge 0.01$, independent refinements by Alweiss--Huang--Sellke~\cite{ahs}, Chase--Lovett~\cite{cl}, Pebody~\cite{pebody}, and Sawin~\cite{sawin} established the exact independent-coupling threshold $c_{\mathrm{UC}} \ge \frac{3 - \sqrt{5}}{2} = 0.381966\ldots$.
+
+Sawin~\cite{sawin} proved that non-independent couplings can strictly surpass $\frac{3-\sqrt{5}}{2}$, which Yu~\cite{yu} and Cambie~\cite{cambie} quantified to $c_{\mathrm{UC}} \ge 0.3823455$. Liu~\cite{liu} introduced a general framework of \emph{conditionally i.i.d.\ protocols}—one-coordinate coupling protocols whose induced two-sample distributions belong to the weak closure of convex mixtures of product squares,
+\begin{equation}\label{eq:C3}
+  \cC_3(P) \;:=\; \Bigl\{\rho \in \mathcal{P}([0,1]^2) : \rho \text{ has both marginals } P,\ \rho \in \overline{\conv}\{Q^{\otimes 2} : Q \in \mathcal{P}([0,1])\}\Bigr\}.
+\end{equation}
+Recently, Jiang~\cite{jiang} and Costa--Sadhu~\cite{costasadhu} combined the independent protocol $\Pi^{(0)}$ with parameterized conditionally i.i.d.\ protocols within Liu's Proposition~3, pushing the proven lower bound to $c_{\mathrm{UC}} \ge 0.3828852549667978$~\cite[Theorem~1.2]{costasadhu}.
+
+A natural question is how much further Liu's conditionally i.i.d.\ framework can go. In Section~7 of~\cite{costasadhu}, Costa and Sadhu studied limitations of certificates obtained by replacing each protocol's entropy kernel $H(\Pi^{(j)}_{1-x,1-y}(0,0))$ with a rank-one continuous product lower bound $\psi_j(x)\psi_j(y)$:
+\begin{itemize}
+  \item \textbf{Theorem~7.1 of~\cite{costasadhu}:} For certificates satisfying the \emph{bilinearized} inequality
+  \[
+    w_0\iint H(xy)\dd P(x)\dd P(y) + \sum_{j=1}^N w_j \left(\int \psi_j \dd P\right)^2 \;\ge\; \frac{m(P)}{m}\int H\dd P \qquad (\forall P \in \mathcal{P}([0,1])),
+  \]
+  every resulting bound obeys $c = 1 - m \le \widehat c = 0.3828852599667\ldots$.
+  \item \textbf{Proposition~7.2 of~\cite{costasadhu}:} When the bilinearized factor $m(P)/m$ is replaced by the true constant multiplier $\gamma > 1$ of Liu's Proposition~3 (still assuming rank-one lower bounds $\psi_j(x)\psi_j(y)$), the proof yields only the weaker ceiling $c < 1 - x_c = 0.40036117239\ldots$.
+\end{itemize}
+This left open two natural questions: (i) whether removing the bilinearization $m(P)/m$ in favor of Liu's true constant-$\gamma$ criterion allows thresholds between $0.38288526$ and $0.40036117$; and (ii) whether working directly with the exact nonlinear entropy kernels $H(\Pi^{(j)}_{1-x,1-y}(0,0))$ over $\cC_3(P)$—avoiding any rank-one relaxation $\psi_j(x)\psi_j(y)$—can break past $\widehat c$.
+
+In this note we answer \emph{both} questions negatively via a 10-line elementary proof.
+
+\section{Main Theorem}
+
+Throughout, $\log$ denotes the natural logarithm and $H(x) := -x\log x - (1-x)\log(1-x)$ ($0\log 0 := 0$) denotes the binary entropy on $[0,1]$. A \emph{protocol} $\Pi = (\Pi_{s,t})_{(s,t)\in[0,1]^2}$ assigns to every $(s,t)\in[0,1]^2$ a probability distribution $\Pi_{s,t}$ on $\{0,1\}^2$ with marginals $\Ber(s)$ and $\Ber(t)$. Writing $x = 1 - s$ and $y = 1 - t$ for the complementary probabilities, the independent protocol $\Pi^{(0)}_{1-x,1-y} = \Ber(1-x)\otimes\Ber(1-y)$ has $\Pi^{(0)}_{1-x,1-y}(0,0) = xy$ and induced coupling set $\{P^{\otimes 2}\}$, while every conditionally i.i.d.\ protocol $\Pi^{(j)}$ has induced couplings lying in $\cC_3(P)$~\cite{liu,costasadhu}. For a probability measure $P$ on $[0,1]$, write $m(P) := \int_0^1 x\dd P(x)$.
+
+Define the function $J:[0,1]\to\mathbb{R}$ and constants $\widehat m, \widehat c$ by
+\begin{equation}\label{eq:J-def}
+  J(x) \;:=\; x H(x) - \frac{1}{2}H(x^2), \qquad
+  \widehat m \;:=\; \frac{1}{2} + \frac{\max_{x\in[0,1]} J(x)}{\log 2}, \qquad
+  \widehat c \;:=\; 1 - \widehat m.
+\end{equation}
+As verified in~\cite[Section~7.1]{costasadhu}, $J$ has a unique maximizer $\widehat x \in (0,1)$ with $\widehat x = 0.690907735465315\ldots$, $\widehat m = 0.617114740033202\ldots$, and $\widehat c = 0.382885259966798\ldots$.
+
+\begin{theorem}[Sharp Universal Ceiling of Liu's Conditionally i.i.d.\ Framework]\label{thm:main}
+Let $m > 0$ and $\gamma > 1$. Let $\{\Pi^{(j)}\}_{j \in I}$ be any finite or countably infinite family of arbitrary protocols (with no continuity, symmetry, or rank-one assumptions), and let $w_0 \ge 0$ and $(w_j)_{j \in I}$ be nonnegative weights satisfying $w_0 + \sum_{j \in I} w_j = 1$. Suppose that for every finitely supported probability measure $P$ on $[0,1]$ with $m(P) \ge m$,
+\begin{equation}\label{eq:liu-exact}
+  w_0 \iint H(xy)\dd P(x)\dd P(y)
+  \;+\; \sum_{j \in I} w_j \inf_{\rho \in \cC_3(P)} \iint H\bigl(\Pi^{(j)}_{1-x,1-y}(0,0)\bigr)\dd\rho(x,y)
+  \;\ge\; \gamma \int H(x)\dd P(x).
+\end{equation}
+Then:
+\begin{enumerate}
+  \item[\textup{(a)}] If $m < 1$, the independent protocol weight satisfies $w_0 \ge \dfrac{\gamma}{2m}$, and for every $x \in [m,1]$,
+  \begin{equation}\label{eq:pointwise}
+    m \;\ge\; \gamma\left(\frac{1}{2} + \frac{x H(x) - \tfrac{1}{2}H(x^2)}{\log 2}\right).
+  \end{equation}
+  \item[\textup{(b)}] Unconditionally, $m > \widehat m$, and therefore every threshold $c = 1 - m$ proved by~\eqref{eq:liu-exact} satisfies
+  \begin{equation}\label{eq:sharp-ceiling}
+    c \;=\; 1 - m \;<\; \widehat c \;=\; 0.382885259966798\ldots \;<\; 0.38288526.
+  \end{equation}
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+We first record three universal boundary properties valid for \emph{every} protocol $\Pi$ on $[0,1]^2$, directly from the marginal constraints of $\Pi_{1-x,1-y}$:
+\begin{itemize}
+  \item If $x = 0$ (so $1-x = 1$), the first coordinate is $\Ber(1)$, hence $\Pi_{1,1-y}(0,0) = 0$ and $H(\Pi_{1,1-y}(0,0)) = 0$. Similarly, if $y = 0$, $H(\Pi_{1-x,1}(0,0)) = 0$.
+  \item If $x = y = 1$ (so $1-x = 1-y = 0$), both coordinates are $\Ber(0)$, hence $\Pi_{0,0}(0,0) = 1$ and $H(\Pi_{0,0}(0,0)) = 0$.
+  \item For all $x,y \in [0,1]$, $\Pi_{1-x,1-y}(0,0) \in [0,1]$, hence $H(\Pi_{1-x,1-y}(0,0)) \le \log 2$.
+\end{itemize}
+
+\medskip
+\noindent\textbf{Step 1: Exact floor on $w_0$.} Assume $0 < m < 1$. Fix $y \in (0,1)$ (for concreteness, $y = \tfrac{1}{2}$ so $H(y) = \log 2$), and for any $\varepsilon \in (0, 1 - m)$ consider the three-point probability measure
+\[
+  P_\varepsilon \;:=\; (1 - m - \varepsilon)\delta_0 + \varepsilon\delta_y + m\delta_1.
+\]
+Its mean is $m(P_\varepsilon) = m + \varepsilon y > m$, so~\eqref{eq:liu-exact} applies. Since $H(0) = H(1) = 0$, the right-hand side is $\gamma \varepsilon H(y)$, while the independent term equals
+\[
+  \iint H(uv)\dd P_\varepsilon(u)\dd P_\varepsilon(v) \;=\; 2 m \varepsilon H(y) + \varepsilon^2 H(y^2).
+\]
+Now define the probability measure $Q_1 := \frac{1 - m - \varepsilon}{1 - m}\delta_0 + \frac{\varepsilon}{1 - m}\delta_y$ and the two-component mixture coupling
+\[
+  \rho_\varepsilon \;:=\; (1 - m)\,Q_1^{\otimes 2} + m\,\delta_1^{\otimes 2}.
+\]
+Both marginals of $\rho_\varepsilon$ equal $(1-m)Q_1 + m\delta_1 = P_\varepsilon$, so $\rho_\varepsilon \in \cC_3(P_\varepsilon)$ explicitly. Its support consists solely of the five points $(1,1)$, $(0,0)$, $(0,y)$, $(y,0)$, and $(y,y)$. By the boundary properties above, $H(\Pi^{(j)}_{1-u,1-v}(0,0)) = 0$ at the first four points, leaving only $(y,y)$ with weight $(1-m)\bigl(\frac{\varepsilon}{1-m}\bigr)^2 = \frac{\varepsilon^2}{1-m}$. Thus for \emph{every} $j \in I$,
+\[
+  \inf_{\rho \in \cC_3(P_\varepsilon)} \iint H\bigl(\Pi^{(j)}_{1-u,1-v}(0,0)\bigr)\dd\rho(u,v)
+  \;\le\; \frac{\varepsilon^2}{1-m} H\bigl(\Pi^{(j)}_{1-y,1-y}(0,0)\bigr)
+  \;\le\; \frac{\varepsilon^2 \log 2}{1 - m}.
+\]
+Substituting into~\eqref{eq:liu-exact} and using $\sum_{j \in I} w_j = 1 - w_0$ gives
+\[
+  \gamma \varepsilon H(y) \;\le\; w_0\bigl(2 m \varepsilon H(y) + \varepsilon^2 H(y^2)\bigr) + (1 - w_0)\frac{\varepsilon^2 \log 2}{1 - m}.
+\]
+Dividing by $\varepsilon H(y) > 0$ and letting $\varepsilon \to 0^+$ yields $\gamma \le 2 m w_0$, i.e., $w_0 \ge \frac{\gamma}{2m}$.
+
+\medskip
+\noindent\textbf{Step 2: Two-point probe.} Fix any $x \in [m,1]$ and consider the two-point probability measure
+\[
+  P_x \;:=\; \left(1 - \frac{m}{x}\right)\delta_0 + \frac{m}{x}\delta_x.
+\]
+Its mean is $m(P_x) = \frac{m}{x}\cdot x = m$, so~\eqref{eq:liu-exact} applies. Here $\int H\dd P_x = \frac{m}{x}H(x)$ and $\iint H(uv)\dd P_x(u)\dd P_x(v) = \bigl(\frac{m}{x}\bigr)^2 H(x^2)$. Taking the valid product coupling $\rho = P_x^{\otimes 2} \in \cC_3(P_x)$ for every $j \in I$, the boundary identities vanish on $(0,0)$, $(0,x)$, and $(x,0)$, giving
+\[
+  \inf_{\rho \in \cC_3(P_x)} \iint H\bigl(\Pi^{(j)}_{1-u,1-v}(0,0)\bigr)\dd\rho(u,v)
+  \;\le\; \left(\frac{m}{x}\right)^2 H\bigl(\Pi^{(j)}_{1-x,1-x}(0,0)\bigr)
+  \;\le\; \left(\frac{m}{x}\right)^2 \log 2.
+\]
+Substituting into~\eqref{eq:liu-exact} and dividing by $(m/x)^2 > 0$ gives
+\[
+  \gamma\,\frac{x}{m} H(x) \;\le\; w_0 H(x^2) + (1 - w_0)\log 2 \;=\; \log 2 + w_0\bigl(H(x^2) - \log 2\bigr).
+\]
+Because $H(x^2) - \log 2 \le 0$ and $w_0 \ge \frac{\gamma}{2m}$ by Step~1, replacing $w_0$ by $\frac{\gamma}{2m}$ cannot decrease the right-hand side:
+\[
+  \gamma\,\frac{x}{m} H(x) \;\le\; \log 2 + \frac{\gamma}{2m}\bigl(H(x^2) - \log 2\bigr).
+\]
+Multiplying by $m > 0$ and rearranging gives
+\[
+  \gamma\left(x H(x) - \frac{1}{2}H(x^2)\right) \;\le\; \left(m - \frac{\gamma}{2}\right)\log 2,
+\]
+which rearranges directly to~\eqref{eq:pointwise}. This proves (a).
+
+\medskip
+\noindent\textbf{Step 3: Unconditional sharp ceiling.} If $m > \widehat x$, then since $\widehat x = 0.6909077\ldots > 0.6171147\ldots = \widehat m$, we immediately have $m > \widehat m$. If instead $m \le \widehat x < 1$, applying~\eqref{eq:pointwise} at $x = \widehat x \in [m,1]$ yields $m \ge \gamma\,\widehat m > \widehat m$ because $\gamma > 1$ and $\widehat m > 0$. In either case $c = 1 - m < 1 - \widehat m = \widehat c$.
+\end{proof}
+
+\begin{table}[htbp]
+\centering
+\caption{Comparison of upper ceilings on Liu's conditionally i.i.d.\ framework.}
+\label{tab:comparison}
+\begin{tabular}{@{}llll@{}}
+\toprule
+Result & Kernel / Relaxation & RHS Multiplier & Proven Ceiling on $c$ \\
+\midrule
+Costa--Sadhu Thm.~7.1~\cite{costasadhu} & Rank-1 $\psi_j(x)\psi_j(y)$ & Bilinearized $m(P)/m$ & $\le 0.3828852599667\ldots$ \\
+Costa--Sadhu Prop.~7.2~\cite{costasadhu} & Rank-1 $\psi_j(x)\psi_j(y)$ & Exact constant $\gamma > 1$ & $< 0.40036117239\ldots$ \\
+\textbf{Theorem~\ref{thm:main} (this work)} & \textbf{Exact nonlinear $\mathcal{C}_3(P)$} & \textbf{Exact constant $\gamma > 1$} & $\mathbf{< 0.382885259966798\ldots}$ \\
+\midrule
+Achieved bound~\cite[Thm.~1.2]{costasadhu} & Independent $+$ Liu Ex.~5 & Exact Proposition~3 & $\ge 0.3828852549667978$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{remark}[Why the earlier 2-point and 1-point probes lost $0.0175$]
+In~\cite[Proposition~7.2]{costasadhu}, the test measures $(1-\eta)\delta_1 + \eta\delta_y$ and $\delta_x$ give $w_0 \ge \gamma/2$ (missing the factor $1/m$) and $H(x) - \frac{1}{2}H(x^2)$ (missing the factor $x$ on $H(x)$). Adding an atom at $0$ to pin the mean to $m$ simultaneously sharpens both steps—and placing the $0$-atom and $y$-atom together inside $Q_1$ in the coupling $\rho_\varepsilon = (1-m)Q_1^{\otimes 2} + m\delta_1^{\otimes 2} \in \cC_3(P_\varepsilon)$ forces all coupled terms to vanish to order $O(\varepsilon^2)$ \emph{without} needing a rank-one product lower bound $\psi_j(x)\psi_j(y)$.
+\end{remark}
+
+\section{Formal Verification in Lean~4}
+
+Theorem~\ref{thm:main}—both for finite protocol mixtures (\texttt{SatisfiesLiuCriterion}) and arbitrary summable mixtures (\texttt{SatisfiesLiuCriterionInfinite})—has been formalized in Lean~4 (\texttt{v4.36.0}, Mathlib \texttt{v4.36.0}) with zero \texttt{sorry}s and zero custom axioms (audited via \texttt{\#print axioms} to depend solely on \texttt{propext}, \texttt{Classical.choice}, and \texttt{Quot.sound}).
+
+To certify the numerical ceiling rigorously inside Lean~4 without external interval-arithmetic axioms, we use the exact algebraic simplification (valid for $x \in (0,1)$)
+\[
+  J(x) \;=\; x H(x) - \frac{1}{2}H(x^2) \;=\; \frac{1}{2}(1-x)^2\log(1-x) + \frac{1}{2}(1-x^2)\log(1+x),
+\]
+in which the $\log x$ terms cancel identically. Evaluating at the rational witness $x_0 = \frac{69091}{100000}$ and bounding $\log\frac{1+u}{1-u}$ via elementary 5- and 6-term monotone Taylor polynomials on $u \in \{1/7, 1/17, 30909/369091, 5909/55909\}$ certifies $\frac{1}{2} + J(x_0)/\log 2 > 0.61711474$, hence $c = 1 - m < 0.38288526$ (within $3.5 \times 10^{-11}$ of $\widehat c$).
+
+The implication is clear: surpassing $0.38288526$ for Frankl's union-closed sets conjecture cannot be achieved by refining or mixing conditionally i.i.d.\ protocols within Liu's one-coordinate $\cC_3(P)$ framework—any genuine advance beyond $0.38288526$ must exploit either non-conditionally-i.i.d.\ couplings outside $\cC_3(P)$ or multi-coordinate / global coupling structure (such as Jiang's global inverse-multiplicity coupling~\cite{jiang}).
+
+\begin{thebibliography}{9}
+\bibitem{ahs} R.~Alweiss, B.~Huang, and M.~Sellke, \emph{Improved lower bound for Frankl's union-closed sets conjecture}, arXiv:2211.11731, 2022.
+\bibitem{cambie} S.~Cambie, \emph{Better bounds for the union-closed sets conjecture using the entropy approach}, arXiv:2212.12500, 2022.
+\bibitem{cl} Z.~Chase and S.~Lovett, \emph{Approximate union closed conjecture}, arXiv:2211.11689, 2022.
+\bibitem{costasadhu} S.~Costa and R.~Sadhu, \emph{Beyond Liu's $0.382709$ threshold for the union-closed sets conjecture}, arXiv:2610.02295, October 2026.
+\bibitem{gilmer} J.~Gilmer, \emph{A constant lower bound for the union-closed sets conjecture}, arXiv:2211.09055, 2022.
+\bibitem{jiang} W.~Jiang, \emph{Entropy bounds and global couplings for union-closed families}, arXiv:2609.08291, September 2026.
+\bibitem{liu} J.~Liu, \emph{Improving the lower bound for the union-closed sets conjecture via conditionally i.i.d.\ coupling}, arXiv:2505.00291, 2025.
+\bibitem{pebody} L.~Pebody, \emph{Extension of a method of Gilmer}, arXiv:2211.13139, 2022.
+\bibitem{sawin} W.~Sawin, \emph{An improved lower bound for the union-closed set conjecture}, arXiv:2211.11504, 2022.
+\bibitem{yu} L.~Yu, \emph{Dimension-free bounds for the union-closed sets conjecture}, Entropy \textbf{25} (2023), 767.
+\end{thebibliography}
+
+\end{document}
