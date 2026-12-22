@@ -128,25 +128,22 @@ noncomputable def Protocol.kernel (prot : Protocol) (x y : ℝ)
 theorem Protocol.kernel_zero_left (prot : Protocol) (y : ℝ) (hy0 : 0 ≤ y) (hy1 : y ≤ 1) :
     prot.kernel 0 y le_rfl (by norm_num) hy0 hy1 = 0 := by
   unfold Protocol.kernel
-  have h : (1 : ℝ) - 0 = 1 := by norm_num
-  have hp : (prot.couple (1 - 0) (1 - y) (by linarith) (by linarith) (by linarith) (by linarith)).p00 = 0 := by
-    have c := prot.couple (1 - 0) (1 - y) (by linarith) (by linarith) (by linarith) (by linarith)
-    linarith [c.p00_nonneg, c.p01_nonneg, c.marg1_zero]
+  set c := prot.couple (1 - 0) (1 - y) (by linarith) (by linarith) (by linarith) (by linarith)
+  have hp : c.p00 = 0 := by linarith [c.p00_nonneg, c.p01_nonneg, c.marg1_zero]
   rw [hp, binEnt_zero]
 
 theorem Protocol.kernel_zero_right (prot : Protocol) (x : ℝ) (hx0 : 0 ≤ x) (hx1 : x ≤ 1) :
     prot.kernel x 0 hx0 hx1 le_rfl (by norm_num) = 0 := by
   unfold Protocol.kernel
-  have hp : (prot.couple (1 - x) (1 - 0) (by linarith) (by linarith) (by linarith) (by linarith)).p00 = 0 := by
-    have c := prot.couple (1 - x) (1 - 0) (by linarith) (by linarith) (by linarith) (by linarith)
-    linarith [c.p00_nonneg, c.p10_nonneg, c.marg2_zero]
+  set c := prot.couple (1 - x) (1 - 0) (by linarith) (by linarith) (by linarith) (by linarith)
+  have hp : c.p00 = 0 := by linarith [c.p00_nonneg, c.p10_nonneg, c.marg2_zero]
   rw [hp, binEnt_zero]
 
 theorem Protocol.kernel_one_one (prot : Protocol) :
     prot.kernel 1 1 (by norm_num) le_rfl (by norm_num) le_rfl = 0 := by
   unfold Protocol.kernel
-  have hp : (prot.couple (1 - 1) (1 - 1) (by linarith) (by linarith) (by linarith) (by linarith)).p00 = 1 := by
-    have c := prot.couple (1 - 1) (1 - 1) (by linarith) (by linarith) (by linarith) (by linarith)
+  set c := prot.couple (1 - 1) (1 - 1) (by linarith) (by linarith) (by linarith) (by linarith)
+  have hp : c.p00 = 1 := by
     linarith [c.p01_nonneg, c.p10_nonneg, c.p11_nonneg, c.marg1_zero, c.marg1_one,
               c.marg2_zero, c.marg2_one]
   rw [hp, binEnt_one]
@@ -325,10 +322,11 @@ theorem threePointCoupling_expectKernel_le (prot : Protocol) (m ε : ℝ)
     (hm0 : 0 ≤ m) (hm1 : m < 1) (hε0 : 0 ≤ ε) (hsum : m + ε ≤ 1) :
     (threePointCoupling m ε hm0 hm1 hε0 hsum).expectKernel prot ≤
       (ε ^ 2 / (1 - m)) * Real.log 2 := by
-  unfold C3Coupling.expectKernel threePointCoupling
+  rw [C3Coupling.expectKernel]
+  change ∑ k : Fin 2, (threePointCoupling m ε hm0 hm1 hε0 hsum).lam k * _ ≤ _
   rw [Fin.sum_univ_two]
-  dsimp [q1Prob, deltaOneProb]
-  simp only [Fin.sum_univ_two, Fin.sum_univ_one]
+  dsimp [threePointCoupling, q1Prob, deltaOneProb]
+  rw [Fin.sum_univ_two, Fin.sum_univ_two, Fin.sum_univ_two, Fin.sum_univ_one, Fin.sum_univ_one]
   dsimp
   rw [prot.kernel_zero_left, prot.kernel_zero_left, prot.kernel_zero_right, prot.kernel_one_one]
   have hk : prot.kernel (1 / 2) (1 / 2) (by norm_num) (by norm_num) (by norm_num) (by norm_num)
@@ -395,9 +393,12 @@ theorem twoPointProb_product_expectKernel_le (prot : Protocol) (m x : ℝ)
     (hm0 : 0 < m) (hmx : m ≤ x) (hx1 : x ≤ 1) :
     (C3Coupling.product (twoPointProb m x hm0 hmx hx1)).expectKernel prot ≤
       (m / x) ^ 2 * Real.log 2 := by
-  unfold C3Coupling.expectKernel C3Coupling.product
-  simp only [Fin.sum_univ_one, Fin.sum_univ_two]
+  rw [C3Coupling.expectKernel]
+  dsimp [C3Coupling.product]
+  rw [Fin.sum_univ_one]
   dsimp [twoPointProb]
+  rw [Fin.sum_univ_two, Fin.sum_univ_two, Fin.sum_univ_two]
+  dsimp
   rw [prot.kernel_zero_left, prot.kernel_zero_left, prot.kernel_zero_right]
   have hk : prot.kernel x x (by linarith) hx1 (by linarith) hx1 ≤ Real.log 2 :=
     prot.kernel_le_log_two x x (by linarith) hx1 (by linarith) hx1
@@ -509,7 +510,7 @@ theorem liu_universal_ceiling_pointwise
   have hcomb :
       γ * ((m / x) * binEnt x) ≤
         w0 * ((m / x) ^ 2 * binEnt (x ^ 2)) + (1 - w0) * ((m / x) ^ 2 * Real.log 2) :=
-    le_trans hIneq (add_le_add_left hSumCoup _)
+    le_trans hIneq (add_le_add le_rfl hSumCoup)
   have hx0 : 0 < x := by linarith
   have hmx_pos : 0 < m / x := div_pos hm0 hx0
   have hmx_sq_pos : 0 < (m / x) ^ 2 := sq_pos_of_pos hmx_pos
@@ -569,16 +570,14 @@ theorem liu_universal_ceiling_unconditional
     (hm0 : 0 < m) (hγ : 1 < γ)
     (hw0 : 0 ≤ w0) (hw : ∀ j, 0 ≤ w j) (hsum : w0 + ∑ j, w j = 1)
     (hLiu : SatisfiesLiuCriterion m γ w0 w prot)
-    {x : ℝ} (hx0 : 0 < x) (hx1 : x ≤ 1)
+    {x : ℝ} (hx0 : 0 < x) (hx1 : x < 1)
     (hval_pos : 0 < 1 / 2 + (x * binEnt x - (1 / 2) * binEnt (x ^ 2)) / Real.log 2)
     (hval_le_x : 1 / 2 + (x * binEnt x - (1 / 2) * binEnt (x ^ 2)) / Real.log 2 ≤ x) :
     1 / 2 + (x * binEnt x - (1 / 2) * binEnt (x ^ 2)) / Real.log 2 < m := by
   by_cases hmx : m ≤ x
-  · by_cases hm1 : m < 1
-    · have hpt := liu_universal_ceiling_pointwise hm0 hm1 (by linarith) hw0 hw hsum hLiu hmx hx1
-      nlinarith
-    · push_neg at hm1
-      linarith
+  · have hm1 : m < 1 := lt_of_le_of_lt hmx hx1
+    have hpt := liu_universal_ceiling_pointwise hm0 hm1 (by linarith) hw0 hw hsum hLiu hmx (le_of_lt hx1)
+    nlinarith
   · push_neg at hmx
     linarith
 
@@ -708,7 +707,7 @@ theorem liu_universal_ceiling_infinite_pointwise
   have hcomb :
       γ * ((m / x) * binEnt x) ≤
         w0 * ((m / x) ^ 2 * binEnt (x ^ 2)) + (1 - w0) * ((m / x) ^ 2 * Real.log 2) :=
-    le_trans hIneq (add_le_add_left hSumCoup _)
+    le_trans hIneq (add_le_add le_rfl hSumCoup)
   have hx0 : 0 < x := by linarith
   have hmx_sq_pos : 0 < (m / x) ^ 2 := sq_pos_of_pos (div_pos hm0 hx0)
   have hstep1 : γ * (x / m) * binEnt x ≤ w0 * binEnt (x ^ 2) + (1 - w0) * Real.log 2 := by
@@ -755,17 +754,15 @@ theorem liu_universal_ceiling_infinite_unconditional
     (hw0 : 0 ≤ w0) (hw : ∀ j, 0 ≤ w j)
     (hw_sum : Summable w) (hsum : w0 + ∑' j, w j = 1)
     (hLiu : SatisfiesLiuCriterionInfinite m γ w0 w prot)
-    {x : ℝ} (hx0 : 0 < x) (hx1 : x ≤ 1)
+    {x : ℝ} (hx0 : 0 < x) (hx1 : x < 1)
     (hval_pos : 0 < 1 / 2 + (x * binEnt x - (1 / 2) * binEnt (x ^ 2)) / Real.log 2)
     (hval_le_x : 1 / 2 + (x * binEnt x - (1 / 2) * binEnt (x ^ 2)) / Real.log 2 ≤ x) :
     1 / 2 + (x * binEnt x - (1 / 2) * binEnt (x ^ 2)) / Real.log 2 < m := by
   by_cases hmx : m ≤ x
-  · by_cases hm1 : m < 1
-    · have hpt :=
-        liu_universal_ceiling_infinite_pointwise hm0 hm1 (by linarith) hw0 hw hw_sum hsum hLiu hmx hx1
-      nlinarith
-    · push_neg at hm1
-      linarith
+  · have hm1 : m < 1 := lt_of_le_of_lt hmx hx1
+    have hpt :=
+      liu_universal_ceiling_infinite_pointwise hm0 hm1 (by linarith) hw0 hw hw_sum hsum hLiu hmx (le_of_lt hx1)
+    nlinarith
   · push_neg at hmx
     linarith
 
