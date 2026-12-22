@@ -74,10 +74,8 @@ theorem binEnt_le_log_two {x : ℝ} (hx0 : 0 ≤ x) (hx1 : x ≤ 1) : binEnt x �
     mul_le_mul_of_nonneg_left hb (le_of_lt h1mx)
   have hxa : x * ((2 * x)⁻¹ - 1) = 1 / 2 - x := by
     field_simp [ne_of_gt hx0']
-    ring
   have hxb : (1 - x) * ((2 * (1 - x))⁻¹ - 1) = 1 / 2 - (1 - x) := by
     field_simp [ne_of_gt h1mx]
-    ring
   rw [hxa] at ha'
   rw [hxb] at hb'
   unfold binEnt
@@ -123,41 +121,41 @@ structure Protocol where
   couple : ∀ s t : ℝ, 0 ≤ s → s ≤ 1 → 0 ≤ t → t ≤ 1 → BernoulliCoupling s t
 
 /-- The exact entropy kernel `H(Π_{1-x, 1-y}(0, 0))` in complement coordinates `x, y ∈ [0, 1]`. -/
-noncomputable def Protocol.kernel (Π : Protocol) (x y : ℝ)
+noncomputable def Protocol.kernel (prot : Protocol) (x y : ℝ)
     (hx0 : 0 ≤ x) (hx1 : x ≤ 1) (hy0 : 0 ≤ y) (hy1 : y ≤ 1) : ℝ :=
-  binEnt (Π.couple (1 - x) (1 - y) (by linarith) (by linarith) (by linarith) (by linarith)).p00
+  binEnt (prot.couple (1 - x) (1 - y) (by linarith) (by linarith) (by linarith) (by linarith)).p00
 
-theorem Protocol.kernel_zero_left (Π : Protocol) (y : ℝ) (hy0 : 0 ≤ y) (hy1 : y ≤ 1) :
-    Π.kernel 0 y le_rfl (by norm_num) hy0 hy1 = 0 := by
+theorem Protocol.kernel_zero_left (prot : Protocol) (y : ℝ) (hy0 : 0 ≤ y) (hy1 : y ≤ 1) :
+    prot.kernel 0 y le_rfl (by norm_num) hy0 hy1 = 0 := by
   unfold Protocol.kernel
   have h : (1 : ℝ) - 0 = 1 := by norm_num
-  have hp : (Π.couple (1 - 0) (1 - y) (by linarith) (by linarith) (by linarith) (by linarith)).p00 = 0 := by
-    have c := Π.couple (1 - 0) (1 - y) (by linarith) (by linarith) (by linarith) (by linarith)
+  have hp : (prot.couple (1 - 0) (1 - y) (by linarith) (by linarith) (by linarith) (by linarith)).p00 = 0 := by
+    have c := prot.couple (1 - 0) (1 - y) (by linarith) (by linarith) (by linarith) (by linarith)
     linarith [c.p00_nonneg, c.p01_nonneg, c.marg1_zero]
   rw [hp, binEnt_zero]
 
-theorem Protocol.kernel_zero_right (Π : Protocol) (x : ℝ) (hx0 : 0 ≤ x) (hx1 : x ≤ 1) :
-    Π.kernel x 0 hx0 hx1 le_rfl (by norm_num) = 0 := by
+theorem Protocol.kernel_zero_right (prot : Protocol) (x : ℝ) (hx0 : 0 ≤ x) (hx1 : x ≤ 1) :
+    prot.kernel x 0 hx0 hx1 le_rfl (by norm_num) = 0 := by
   unfold Protocol.kernel
-  have hp : (Π.couple (1 - x) (1 - 0) (by linarith) (by linarith) (by linarith) (by linarith)).p00 = 0 := by
-    have c := Π.couple (1 - x) (1 - 0) (by linarith) (by linarith) (by linarith) (by linarith)
+  have hp : (prot.couple (1 - x) (1 - 0) (by linarith) (by linarith) (by linarith) (by linarith)).p00 = 0 := by
+    have c := prot.couple (1 - x) (1 - 0) (by linarith) (by linarith) (by linarith) (by linarith)
     linarith [c.p00_nonneg, c.p10_nonneg, c.marg2_zero]
   rw [hp, binEnt_zero]
 
-theorem Protocol.kernel_one_one (Π : Protocol) :
-    Π.kernel 1 1 (by norm_num) le_rfl (by norm_num) le_rfl = 0 := by
+theorem Protocol.kernel_one_one (prot : Protocol) :
+    prot.kernel 1 1 (by norm_num) le_rfl (by norm_num) le_rfl = 0 := by
   unfold Protocol.kernel
-  have hp : (Π.couple (1 - 1) (1 - 1) (by linarith) (by linarith) (by linarith) (by linarith)).p00 = 1 := by
-    have c := Π.couple (1 - 1) (1 - 1) (by linarith) (by linarith) (by linarith) (by linarith)
+  have hp : (prot.couple (1 - 1) (1 - 1) (by linarith) (by linarith) (by linarith) (by linarith)).p00 = 1 := by
+    have c := prot.couple (1 - 1) (1 - 1) (by linarith) (by linarith) (by linarith) (by linarith)
     linarith [c.p01_nonneg, c.p10_nonneg, c.p11_nonneg, c.marg1_zero, c.marg1_one,
               c.marg2_zero, c.marg2_one]
   rw [hp, binEnt_one]
 
-theorem Protocol.kernel_le_log_two (Π : Protocol) (x y : ℝ)
+theorem Protocol.kernel_le_log_two (prot : Protocol) (x y : ℝ)
     (hx0 : 0 ≤ x) (hx1 : x ≤ 1) (hy0 : 0 ≤ y) (hy1 : y ≤ 1) :
-    Π.kernel x y hx0 hx1 hy0 hy1 ≤ Real.log 2 := by
+    prot.kernel x y hx0 hx1 hy0 hy1 ≤ Real.log 2 := by
   unfold Protocol.kernel
-  set c := Π.couple (1 - x) (1 - y) (by linarith) (by linarith) (by linarith) (by linarith)
+  set c := prot.couple (1 - x) (1 - y) (by linarith) (by linarith) (by linarith) (by linarith)
   exact binEnt_le_log_two c.p00_nonneg (c.p00_le_one (by linarith))
 
 /-! ### 3. Finitely Supported Probability Measures on `[0, 1]` and `C_3(P)` -/
@@ -196,10 +194,10 @@ structure C3Coupling (P : DiscProb) where
   marginal_eq : ∀ f : ℝ → ℝ, ∑ k, lam k * (comp k).expect f = P.expect f
 
 /-- Expectation `∬ H(Π_{1-x,1-y}(0,0)) ρ(dx, dy)` for `ρ ∈ C_3(P)`. -/
-noncomputable def C3Coupling.expectKernel {P : DiscProb} (ρ : C3Coupling P) (Π : Protocol) : ℝ :=
+noncomputable def C3Coupling.expectKernel {P : DiscProb} (ρ : C3Coupling P) (prot : Protocol) : ℝ :=
   ∑ k, ρ.lam k *
     ∑ i, ∑ j, (ρ.comp k).wts i * (ρ.comp k).wts j *
-      Π.kernel ((ρ.comp k).pts i) ((ρ.comp k).pts j)
+      prot.kernel ((ρ.comp k).pts i) ((ρ.comp k).pts j)
         ((ρ.comp k).pts_nonneg i) ((ρ.comp k).pts_le_one i)
         ((ρ.comp k).pts_nonneg j) ((ρ.comp k).pts_le_one j)
 
@@ -218,20 +216,20 @@ def C3Coupling.product (P : DiscProb) : C3Coupling P where
 protocol (weight `w0`) and arbitrary conditionally i.i.d. protocols `Π j` (weights `w j`).
 Note that `∀ ρ, LHS(ρ) ≥ RHS` is logically equivalent to `w0 * indep + ∑ w_j * inf_{ρ ∈ C3} ≥ RHS`. -/
 def SatisfiesLiuCriterion
-    {N : ℕ} (m γ w0 : ℝ) (w : Fin N → ℝ) (Π : Fin N → Protocol) : Prop :=
+    {N : ℕ} (m γ w0 : ℝ) (w : Fin N → ℝ) (prot : Fin N → Protocol) : Prop :=
   ∀ (P : DiscProb), m ≤ P.mean →
     ∀ (ρ : Fin N → C3Coupling P),
       γ * P.expect binEnt ≤
-        w0 * P.indepExpect + ∑ j : Fin N, w j * (ρ j).expectKernel (Π j)
+        w0 * P.indepExpect + ∑ j : Fin N, w j * (ρ j).expectKernel (prot j)
 
 /-- Exact Liu Proposition 3 criterion for an arbitrary (possibly infinite) indexed family
 `Π : ι → Protocol` with summable nonnegative weights `w : ι → ℝ`. -/
 def SatisfiesLiuCriterionInfinite
-    {ι : Type*} (m γ w0 : ℝ) (w : ι → ℝ) (Π : ι → Protocol) : Prop :=
+    {ι : Type*} (m γ w0 : ℝ) (w : ι → ℝ) (prot : ι → Protocol) : Prop :=
   ∀ (P : DiscProb), m ≤ P.mean →
     ∀ (ρ : ι → C3Coupling P),
       γ * P.expect binEnt ≤
-        w0 * P.indepExpect + ∑' j : ι, w j * (ρ j).expectKernel (Π j)
+        w0 * P.indepExpect + ∑' j : ι, w j * (ρ j).expectKernel (prot j)
 
 /-! ### 5. Test Measures and Couplings for the 10-Line Proof -/
 
@@ -268,8 +266,9 @@ theorem threePointProb_indepExpect_le (m ε : ℝ)
     (hm0 : 0 ≤ m) (hε0 : 0 ≤ ε) (hsum : m + ε ≤ 1) :
     (threePointProb m ε hm0 hε0 hsum).indepExpect ≤ (2 * m * ε + ε ^ 2) * Real.log 2 := by
   unfold DiscProb.indepExpect threePointProb
-  simp only [Fin.sum_univ_three, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two,
-    Matrix.head_cons, mul_zero, zero_mul, mul_one, one_mul, binEnt_zero, binEnt_one, binEnt_half]
+  simp only [Fin.sum_univ_three]
+  dsimp
+  simp only [mul_zero, zero_mul, mul_one, one_mul, binEnt_zero, binEnt_one, binEnt_half]
   have hq : binEnt ((1 / 2 : ℝ) * (1 / 2)) ≤ Real.log 2 :=
     binEnt_le_log_two (by norm_num) (by norm_num)
   nlinarith [sq_nonneg ε]
@@ -290,7 +289,7 @@ noncomputable def q1Prob (m ε : ℝ) (hm1 : m < 1) (hε0 : 0 ≤ ε) (hsum : m 
     dsimp
     have hne : (1 : ℝ) - m ≠ 0 := by linarith
     field_simp [hne]
-    ring
+    all_goals try ring
 
 /-- Point mass `δ_1`. -/
 def deltaOneProb : DiscProb where
@@ -313,39 +312,40 @@ noncomputable def threePointCoupling (m ε : ℝ)
   lam_sum := by rw [Fin.sum_univ_two]; dsimp; ring
   marginal_eq := fun f => by
     rw [Fin.sum_univ_two]
-    unfold DiscProb.expect q1Prob deltaOneProb threePointProb
+    dsimp [DiscProb.expect, q1Prob, deltaOneProb, threePointProb]
     rw [Fin.sum_univ_two, Fin.sum_univ_one, Fin.sum_univ_three]
     dsimp
     have hne : (1 : ℝ) - m ≠ 0 := by linarith
     field_simp [hne]
-    ring
+    all_goals try ring
 
 /-- Key O(ε²) collapse: for EVERY protocol `Π` (with NO rank-1 or continuity assumption),
 `∬ H(Π_{1-x,1-y}(0,0)) dρ_ε ≤ (ε² / (1 - m)) log 2`. -/
-theorem threePointCoupling_expectKernel_le (Π : Protocol) (m ε : ℝ)
+theorem threePointCoupling_expectKernel_le (prot : Protocol) (m ε : ℝ)
     (hm0 : 0 ≤ m) (hm1 : m < 1) (hε0 : 0 ≤ ε) (hsum : m + ε ≤ 1) :
-    (threePointCoupling m ε hm0 hm1 hε0 hsum).expectKernel Π ≤
+    (threePointCoupling m ε hm0 hm1 hε0 hsum).expectKernel prot ≤
       (ε ^ 2 / (1 - m)) * Real.log 2 := by
   unfold C3Coupling.expectKernel threePointCoupling
   rw [Fin.sum_univ_two]
   dsimp [q1Prob, deltaOneProb]
-  simp only [Fin.sum_univ_two, Fin.sum_univ_one, Matrix.cons_val_zero, Matrix.cons_val_one,
-    Matrix.head_cons]
-  rw [Π.kernel_zero_left, Π.kernel_zero_left, Π.kernel_zero_right, Π.kernel_one_one]
-  have hk : Π.kernel (1 / 2) (1 / 2) (by norm_num) (by norm_num) (by norm_num) (by norm_num)
-      ≤ Real.log 2 := Π.kernel_le_log_two _ _ (by norm_num) (by norm_num) (by norm_num) (by norm_num)
+  simp only [Fin.sum_univ_two, Fin.sum_univ_one]
+  dsimp
+  rw [prot.kernel_zero_left, prot.kernel_zero_left, prot.kernel_zero_right, prot.kernel_one_one]
+  have hk : prot.kernel (1 / 2) (1 / 2) (by norm_num) (by norm_num) (by norm_num) (by norm_num)
+      ≤ Real.log 2 := prot.kernel_le_log_two _ _ (by norm_num) (by norm_num) (by norm_num) (by norm_num)
   have h1m : 0 < 1 - m := by linarith
   have hcoeff : 0 ≤ (1 - m) * (ε / (1 - m) * (ε / (1 - m))) := by positivity
   have hsimp : (1 - m) * (ε / (1 - m) * (ε / (1 - m))) = ε ^ 2 / (1 - m) := by
     field_simp [ne_of_gt h1m]
+    all_goals try ring
   have hstep :
       (1 - m) * (ε / (1 - m) * (ε / (1 - m)) *
-        Π.kernel (1 / 2) (1 / 2) (by norm_num) (by norm_num) (by norm_num) (by norm_num))
+        prot.kernel (1 / 2) (1 / 2) (by norm_num) (by norm_num) (by norm_num) (by norm_num))
       ≤ (1 - m) * (ε / (1 - m) * (ε / (1 - m))) * Real.log 2 := by
     calc (1 - m) * (ε / (1 - m) * (ε / (1 - m)) *
-            Π.kernel (1 / 2) (1 / 2) (by norm_num) (by norm_num) (by norm_num) (by norm_num))
+            prot.kernel (1 / 2) (1 / 2) (by norm_num) (by norm_num) (by norm_num) (by norm_num))
         = (1 - m) * (ε / (1 - m) * (ε / (1 - m))) *
-            Π.kernel (1 / 2) (1 / 2) (by norm_num) (by norm_num) (by norm_num) (by norm_num) := by ring
+            prot.kernel (1 / 2) (1 / 2) (by norm_num) (by norm_num) (by norm_num) (by norm_num) := by ring
       _ ≤ (1 - m) * (ε / (1 - m) * (ε / (1 - m))) * Real.log 2 :=
             mul_le_mul_of_nonneg_left hk hcoeff
   rw [hsimp] at hstep
@@ -372,6 +372,7 @@ theorem twoPointProb_mean (m x : ℝ) (hm0 : 0 < m) (hmx : m ≤ x) (hx1 : x ≤
   dsimp
   have hx0 : x ≠ 0 := by linarith
   field_simp [hx0]
+  all_goals try ring
 
 theorem twoPointProb_expect_binEnt (m x : ℝ) (hm0 : 0 < m) (hmx : m ≤ x) (hx1 : x ≤ 1) :
     (twoPointProb m x hm0 hmx hx1).expect binEnt = (m / x) * binEnt x := by
@@ -384,33 +385,38 @@ theorem twoPointProb_expect_binEnt (m x : ℝ) (hm0 : 0 < m) (hmx : m ≤ x) (hx
 theorem twoPointProb_indepExpect (m x : ℝ) (hm0 : 0 < m) (hmx : m ≤ x) (hx1 : x ≤ 1) :
     (twoPointProb m x hm0 hmx hx1).indepExpect = (m / x) ^ 2 * binEnt (x ^ 2) := by
   unfold DiscProb.indepExpect twoPointProb
-  simp only [Fin.sum_univ_two, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.head_cons,
-    mul_zero, zero_mul, binEnt_zero]
+  simp only [Fin.sum_univ_two]
+  dsimp
+  simp only [mul_zero, zero_mul, binEnt_zero]
+  rw [show x * x = x ^ 2 by ring]
   ring
 
-theorem twoPointProb_product_expectKernel_le (Π : Protocol) (m x : ℝ)
+theorem twoPointProb_product_expectKernel_le (prot : Protocol) (m x : ℝ)
     (hm0 : 0 < m) (hmx : m ≤ x) (hx1 : x ≤ 1) :
-    (C3Coupling.product (twoPointProb m x hm0 hmx hx1)).expectKernel Π ≤
+    (C3Coupling.product (twoPointProb m x hm0 hmx hx1)).expectKernel prot ≤
       (m / x) ^ 2 * Real.log 2 := by
   unfold C3Coupling.expectKernel C3Coupling.product
+  simp only [Fin.sum_univ_one, Fin.sum_univ_two]
   dsimp [twoPointProb]
-  simp only [Fin.sum_univ_two, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.head_cons]
-  rw [Π.kernel_zero_left, Π.kernel_zero_left, Π.kernel_zero_right]
-  have hk : Π.kernel x x (by linarith) hx1 (by linarith) hx1 ≤ Real.log 2 :=
-    Π.kernel_le_log_two x x (by linarith) hx1 (by linarith) hx1
+  rw [prot.kernel_zero_left, prot.kernel_zero_left, prot.kernel_zero_right]
+  have hk : prot.kernel x x (by linarith) hx1 (by linarith) hx1 ≤ Real.log 2 :=
+    prot.kernel_le_log_two x x (by linarith) hx1 (by linarith) hx1
   have hsq : 0 ≤ (m / x) ^ 2 := sq_nonneg (m / x)
-  calc (0 + 0) + (0 + (m / x) * (m / x) * Π.kernel x x (by linarith) hx1 (by linarith) hx1)
-      = (m / x) ^ 2 * Π.kernel x x (by linarith) hx1 (by linarith) hx1 := by ring
-    _ ≤ (m / x) ^ 2 * Real.log 2 := mul_le_mul_of_nonneg_left hk hsq
+  have heq : 1 * ((1 - m / x) * (1 - m / x) * 0 + (1 - m / x) * (m / x) * 0 +
+      ((m / x) * (1 - m / x) * 0 +
+        (m / x) * (m / x) * prot.kernel x x (by linarith) hx1 (by linarith) hx1))
+      = (m / x) ^ 2 * prot.kernel x x (by linarith) hx1 (by linarith) hx1 := by ring
+  rw [heq]
+  exact mul_le_mul_of_nonneg_left hk hsq
 
 /-! ### 6. Main Universal Ceiling Theorems (Finite & Infinite Mixtures) -/
 
 /-- Step 1 (Finite): Under Liu's exact Proposition 3 with arbitrary conditionally i.i.d.
 protocols (no rank-1 assumption), the independent protocol weight satisfies `γ ≤ 2 * m * w0`. -/
-theorem independent_weight_floor {N : ℕ} {m γ w0 : ℝ} {w : Fin N → ℝ} {Π : Fin N → Protocol}
+theorem independent_weight_floor {N : ℕ} {m γ w0 : ℝ} {w : Fin N → ℝ} {prot : Fin N → Protocol}
     (hm0 : 0 < m) (hm1 : m < 1)
     (hw0 : 0 ≤ w0) (hw : ∀ j, 0 ≤ w j) (hsum : w0 + ∑ j, w j = 1)
-    (hLiu : SatisfiesLiuCriterion m γ w0 w Π) :
+    (hLiu : SatisfiesLiuCriterion m γ w0 w prot) :
     γ ≤ 2 * m * w0 := by
   by_contra hlt
   push_neg at hlt
@@ -433,12 +439,12 @@ theorem independent_weight_floor {N : ℕ} {m γ w0 : ℝ} {w : Fin N → ℝ} {
   have hInd : P.indepExpect ≤ (2 * m * ε + ε ^ 2) * Real.log 2 :=
     threePointProb_indepExpect_le m ε (le_of_lt hm0) (le_of_lt hε0) hme
   have hSumCoup :
-      ∑ j : Fin N, w j * (ρ j).expectKernel (Π j)
+      ∑ j : Fin N, w j * (ρ j).expectKernel (prot j)
       ≤ (∑ j : Fin N, w j) * ((ε ^ 2 / (1 - m)) * Real.log 2) := by
     rw [Finset.sum_mul]
     exact Finset.sum_le_sum fun j _ =>
       mul_le_mul_of_nonneg_left
-        (threePointCoupling_expectKernel_le (Π j) m ε (le_of_lt hm0) hm1 (le_of_lt hε0) hme)
+        (threePointCoupling_expectKernel_le (prot j) m ε (le_of_lt hm0) hm1 (le_of_lt hε0) hme)
         (hw j)
   have hsum_w : ∑ j : Fin N, w j = 1 - w0 := by linarith
   rw [hsum_w] at hSumCoup
@@ -446,7 +452,7 @@ theorem independent_weight_floor {N : ℕ} {m γ w0 : ℝ} {w : Fin N → ℝ} {
       γ * (ε * Real.log 2) ≤
         w0 * ((2 * m * ε + ε ^ 2) * Real.log 2) + (1 - w0) * ((ε ^ 2 / (1 - m)) * Real.log 2) := by
     calc γ * (ε * Real.log 2)
-        ≤ w0 * P.indepExpect + ∑ j, w j * (ρ j).expectKernel (Π j) := hIneq
+        ≤ w0 * P.indepExpect + ∑ j, w j * (ρ j).expectKernel (prot j) := hIneq
       _ ≤ w0 * ((2 * m * ε + ε ^ 2) * Real.log 2) + (1 - w0) * ((ε ^ 2 / (1 - m)) * Real.log 2) :=
             add_le_add (mul_le_mul_of_nonneg_left hInd hw0) hSumCoup
   have hlog2 : 0 < Real.log 2 := Real.log_pos (by norm_num)
@@ -457,7 +463,7 @@ theorem independent_weight_floor {N : ℕ} {m γ w0 : ℝ} {w : Fin N → ℝ} {
         w0 * ((2 * m * ε + ε ^ 2) * Real.log 2) + (1 - w0) * ((ε ^ 2 / (1 - m)) * Real.log 2)
         = (2 * m * w0 + w0 * ε + (1 - w0) * (ε / (1 - m))) * (ε * Real.log 2) := by
       field_simp [ne_of_gt h1m]
-      ring
+      all_goals try ring
     rw [hrhs] at hcomb
     exact le_of_mul_le_mul_right hcomb hεlog2
   -- Bound w0 * ε + (1 - w0) * (ε / (1 - m)) ≤ ε / (1 - m)
@@ -477,10 +483,10 @@ For ANY finite convex combination of conditionally i.i.d. protocols satisfying L
 Proposition 3 (with NO rank-1 assumption and NO bilinearization), for EVERY `x ∈ [m, 1]`:
 `γ * (1/2 + (x H(x) - (1/2) H(x²)) / log 2) ≤ m`. -/
 theorem liu_universal_ceiling_pointwise
-    {N : ℕ} {m γ w0 : ℝ} {w : Fin N → ℝ} {Π : Fin N → Protocol}
+    {N : ℕ} {m γ w0 : ℝ} {w : Fin N → ℝ} {prot : Fin N → Protocol}
     (hm0 : 0 < m) (hm1 : m < 1) (hγ : 0 < γ)
     (hw0 : 0 ≤ w0) (hw : ∀ j, 0 ≤ w j) (hsum : w0 + ∑ j, w j = 1)
-    (hLiu : SatisfiesLiuCriterion m γ w0 w Π)
+    (hLiu : SatisfiesLiuCriterion m γ w0 w prot)
     {x : ℝ} (hmx : m ≤ x) (hx1 : x ≤ 1) :
     γ * (1 / 2 + (x * binEnt x - (1 / 2) * binEnt (x ^ 2)) / Real.log 2) ≤ m := by
   have hw0_floor : γ ≤ 2 * m * w0 :=
@@ -491,12 +497,12 @@ theorem liu_universal_ceiling_pointwise
   have hIneq := hLiu P hPmean ρ
   rw [twoPointProb_expect_binEnt, twoPointProb_indepExpect] at hIneq
   have hSumCoup :
-      ∑ j : Fin N, w j * (ρ j).expectKernel (Π j)
+      ∑ j : Fin N, w j * (ρ j).expectKernel (prot j)
       ≤ (∑ j : Fin N, w j) * ((m / x) ^ 2 * Real.log 2) := by
     rw [Finset.sum_mul]
     exact Finset.sum_le_sum fun j _ =>
       mul_le_mul_of_nonneg_left
-        (twoPointProb_product_expectKernel_le (Π j) m x hm0 hmx hx1)
+        (twoPointProb_product_expectKernel_le (prot j) m x hm0 hmx hx1)
         (hw j)
   have hsum_w : ∑ j : Fin N, w j = 1 - w0 := by linarith
   rw [hsum_w] at hSumCoup
@@ -541,7 +547,7 @@ theorem liu_universal_ceiling_pointwise
     have hR : m * ((γ / (2 * m)) * binEnt (x ^ 2) + (1 - γ / (2 * m)) * Real.log 2)
         = (γ / 2) * binEnt (x ^ 2) + (m - γ / 2) * Real.log 2 := by
       field_simp [ne_of_gt hm0]
-      ring
+      all_goals try ring
     linarith
   have hlog2 : 0 < Real.log 2 := Real.log_pos (by norm_num)
   have htarget :
@@ -551,7 +557,7 @@ theorem liu_universal_ceiling_pointwise
         γ * (1 / 2 + (x * binEnt x - (1 / 2) * binEnt (x ^ 2)) / Real.log 2) * Real.log 2
         = (γ / 2) * Real.log 2 + γ * (x * binEnt x) - (γ / 2) * binEnt (x ^ 2) := by
       field_simp [ne_of_gt hlog2]
-      ring
+      all_goals try ring
     rw [hrew]
     linarith
   exact le_of_mul_le_mul_right htarget hlog2
@@ -559,10 +565,10 @@ theorem liu_universal_ceiling_pointwise
 /-- Unconditional form (no upper restriction `m ≤ x` needed!): if `γ > 1`, `m > 0`, and
 `x ∈ (0, 1]` satisfies `1/2 + J(x)/log 2 ≤ x`, then `m > 1/2 + J(x)/log 2` unconditionally. -/
 theorem liu_universal_ceiling_unconditional
-    {N : ℕ} {m γ w0 : ℝ} {w : Fin N → ℝ} {Π : Fin N → Protocol}
+    {N : ℕ} {m γ w0 : ℝ} {w : Fin N → ℝ} {prot : Fin N → Protocol}
     (hm0 : 0 < m) (hγ : 1 < γ)
     (hw0 : 0 ≤ w0) (hw : ∀ j, 0 ≤ w j) (hsum : w0 + ∑ j, w j = 1)
-    (hLiu : SatisfiesLiuCriterion m γ w0 w Π)
+    (hLiu : SatisfiesLiuCriterion m γ w0 w prot)
     {x : ℝ} (hx0 : 0 < x) (hx1 : x ≤ 1)
     (hval_pos : 0 < 1 / 2 + (x * binEnt x - (1 / 2) * binEnt (x ^ 2)) / Real.log 2)
     (hval_le_x : 1 / 2 + (x * binEnt x - (1 / 2) * binEnt (x ^ 2)) / Real.log 2 ≤ x) :
@@ -579,11 +585,11 @@ theorem liu_universal_ceiling_unconditional
 /-! ### 7. Extension to Arbitrary (Possibly Infinite) Mixtures of Protocols -/
 
 theorem independent_weight_floor_infinite
-    {ι : Type*} {m γ w0 : ℝ} {w : ι → ℝ} {Π : ι → Protocol}
+    {ι : Type*} {m γ w0 : ℝ} {w : ι → ℝ} {prot : ι → Protocol}
     (hm0 : 0 < m) (hm1 : m < 1)
     (hw0 : 0 ≤ w0) (hw : ∀ j, 0 ≤ w j)
     (hw_sum : Summable w) (hsum : w0 + ∑' j, w j = 1)
-    (hLiu : SatisfiesLiuCriterionInfinite m γ w0 w Π) :
+    (hLiu : SatisfiesLiuCriterionInfinite m γ w0 w prot) :
     γ ≤ 2 * m * w0 := by
   by_contra hlt
   push_neg at hlt
@@ -606,7 +612,7 @@ theorem independent_weight_floor_infinite
   have hC : 0 ≤ (ε ^ 2 / (1 - m)) * Real.log 2 := by
     have : 0 ≤ Real.log 2 := Real.log_nonneg (by norm_num)
     positivity
-  have hterm_nonneg : ∀ j, 0 ≤ w j * (ρ j).expectKernel (Π j) := by
+  have hterm_nonneg : ∀ j, 0 ≤ w j * (ρ j).expectKernel (prot j) := by
     intro j
     apply mul_nonneg (hw j)
     unfold C3Coupling.expectKernel
@@ -617,19 +623,19 @@ theorem independent_weight_floor_infinite
     apply Finset.sum_nonneg; intro b _
     apply mul_nonneg (mul_nonneg (((ρ j).comp k).wts_nonneg a) (((ρ j).comp k).wts_nonneg b))
     unfold Protocol.kernel
-    set c := (Π j).couple (1 - ((ρ j).comp k).pts a) (1 - ((ρ j).comp k).pts b)
+    set c := (prot j).couple (1 - ((ρ j).comp k).pts a) (1 - ((ρ j).comp k).pts b)
       (by linarith [((ρ j).comp k).pts_le_one a]) (by linarith [((ρ j).comp k).pts_nonneg a])
       (by linarith [((ρ j).comp k).pts_le_one b]) (by linarith [((ρ j).comp k).pts_nonneg b])
     exact binEnt_nonneg c.p00_nonneg (c.p00_le_one (by linarith [((ρ j).comp k).pts_le_one a]))
-  have hterm_le : ∀ j, w j * (ρ j).expectKernel (Π j) ≤ w j * ((ε ^ 2 / (1 - m)) * Real.log 2) :=
+  have hterm_le : ∀ j, w j * (ρ j).expectKernel (prot j) ≤ w j * ((ε ^ 2 / (1 - m)) * Real.log 2) :=
     fun j => mul_le_mul_of_nonneg_left
-      (threePointCoupling_expectKernel_le (Π j) m ε (le_of_lt hm0) hm1 (le_of_lt hε0) hme) (hw j)
+      (threePointCoupling_expectKernel_le (prot j) m ε (le_of_lt hm0) hm1 (le_of_lt hε0) hme) (hw j)
   have hSummable_rhs : Summable (fun j => w j * ((ε ^ 2 / (1 - m)) * Real.log 2)) :=
     hw_sum.mul_right _
-  have hSummable_lhs : Summable (fun j => w j * (ρ j).expectKernel (Π j)) :=
+  have hSummable_lhs : Summable (fun j => w j * (ρ j).expectKernel (prot j)) :=
     Summable.of_nonneg_of_le hterm_nonneg hterm_le hSummable_rhs
   have hSumCoup :
-      ∑' j, w j * (ρ j).expectKernel (Π j) ≤ (∑' j, w j) * ((ε ^ 2 / (1 - m)) * Real.log 2) := by
+      ∑' j, w j * (ρ j).expectKernel (prot j) ≤ (∑' j, w j) * ((ε ^ 2 / (1 - m)) * Real.log 2) := by
     rw [← tsum_mul_right]
     exact hSummable_lhs.tsum_le_tsum hterm_le hSummable_rhs
   have hsum_w : ∑' j, w j = 1 - w0 := by linarith
@@ -638,7 +644,7 @@ theorem independent_weight_floor_infinite
       γ * (ε * Real.log 2) ≤
         w0 * ((2 * m * ε + ε ^ 2) * Real.log 2) + (1 - w0) * ((ε ^ 2 / (1 - m)) * Real.log 2) := by
     calc γ * (ε * Real.log 2)
-        ≤ w0 * P.indepExpect + ∑' j, w j * (ρ j).expectKernel (Π j) := hIneq
+        ≤ w0 * P.indepExpect + ∑' j, w j * (ρ j).expectKernel (prot j) := hIneq
       _ ≤ w0 * ((2 * m * ε + ε ^ 2) * Real.log 2) + (1 - w0) * ((ε ^ 2 / (1 - m)) * Real.log 2) :=
             add_le_add (mul_le_mul_of_nonneg_left hInd hw0) hSumCoup
   have hlog2 : 0 < Real.log 2 := Real.log_pos (by norm_num)
@@ -647,7 +653,7 @@ theorem independent_weight_floor_infinite
     have hrhs :
         w0 * ((2 * m * ε + ε ^ 2) * Real.log 2) + (1 - w0) * ((ε ^ 2 / (1 - m)) * Real.log 2)
         = (2 * m * w0 + w0 * ε + (1 - w0) * (ε / (1 - m))) * (ε * Real.log 2) := by
-      field_simp [ne_of_gt h1m]; ring
+      field_simp [ne_of_gt h1m]; all_goals try ring
     rw [hrhs] at hcomb
     exact le_of_mul_le_mul_right hcomb hεlog2
   have h1_le_inv : ε ≤ ε / (1 - m) := by rw [le_div_iff₀ h1m]; nlinarith
@@ -658,11 +664,11 @@ theorem independent_weight_floor_infinite
   linarith
 
 theorem liu_universal_ceiling_infinite_pointwise
-    {ι : Type*} {m γ w0 : ℝ} {w : ι → ℝ} {Π : ι → Protocol}
+    {ι : Type*} {m γ w0 : ℝ} {w : ι → ℝ} {prot : ι → Protocol}
     (hm0 : 0 < m) (hm1 : m < 1) (hγ : 0 < γ)
     (hw0 : 0 ≤ w0) (hw : ∀ j, 0 ≤ w j)
     (hw_sum : Summable w) (hsum : w0 + ∑' j, w j = 1)
-    (hLiu : SatisfiesLiuCriterionInfinite m γ w0 w Π)
+    (hLiu : SatisfiesLiuCriterionInfinite m γ w0 w prot)
     {x : ℝ} (hmx : m ≤ x) (hx1 : x ≤ 1) :
     γ * (1 / 2 + (x * binEnt x - (1 / 2) * binEnt (x ^ 2)) / Real.log 2) ≤ m := by
   have hw0_floor : γ ≤ 2 * m * w0 :=
@@ -672,7 +678,7 @@ theorem liu_universal_ceiling_infinite_pointwise
   set ρ : ι → C3Coupling P := fun _ => C3Coupling.product P
   have hIneq := hLiu P hPmean ρ
   rw [twoPointProb_expect_binEnt, twoPointProb_indepExpect] at hIneq
-  have hterm_nonneg : ∀ j, 0 ≤ w j * (ρ j).expectKernel (Π j) := by
+  have hterm_nonneg : ∀ j, 0 ≤ w j * (ρ j).expectKernel (prot j) := by
     intro j
     apply mul_nonneg (hw j)
     unfold C3Coupling.expectKernel
@@ -682,19 +688,19 @@ theorem liu_universal_ceiling_infinite_pointwise
     apply Finset.sum_nonneg; intro b _
     apply mul_nonneg (mul_nonneg (((ρ j).comp k).wts_nonneg a) (((ρ j).comp k).wts_nonneg b))
     unfold Protocol.kernel
-    set c := (Π j).couple (1 - ((ρ j).comp k).pts a) (1 - ((ρ j).comp k).pts b)
+    set c := (prot j).couple (1 - ((ρ j).comp k).pts a) (1 - ((ρ j).comp k).pts b)
       (by linarith [((ρ j).comp k).pts_le_one a]) (by linarith [((ρ j).comp k).pts_nonneg a])
       (by linarith [((ρ j).comp k).pts_le_one b]) (by linarith [((ρ j).comp k).pts_nonneg b])
     exact binEnt_nonneg c.p00_nonneg (c.p00_le_one (by linarith [((ρ j).comp k).pts_le_one a]))
-  have hterm_le : ∀ j, w j * (ρ j).expectKernel (Π j) ≤ w j * ((m / x) ^ 2 * Real.log 2) :=
+  have hterm_le : ∀ j, w j * (ρ j).expectKernel (prot j) ≤ w j * ((m / x) ^ 2 * Real.log 2) :=
     fun j => mul_le_mul_of_nonneg_left
-      (twoPointProb_product_expectKernel_le (Π j) m x hm0 hmx hx1) (hw j)
+      (twoPointProb_product_expectKernel_le (prot j) m x hm0 hmx hx1) (hw j)
   have hSummable_rhs : Summable (fun j => w j * ((m / x) ^ 2 * Real.log 2)) :=
     hw_sum.mul_right _
-  have hSummable_lhs : Summable (fun j => w j * (ρ j).expectKernel (Π j)) :=
+  have hSummable_lhs : Summable (fun j => w j * (ρ j).expectKernel (prot j)) :=
     Summable.of_nonneg_of_le hterm_nonneg hterm_le hSummable_rhs
   have hSumCoup :
-      ∑' j, w j * (ρ j).expectKernel (Π j) ≤ (∑' j, w j) * ((m / x) ^ 2 * Real.log 2) := by
+      ∑' j, w j * (ρ j).expectKernel (prot j) ≤ (∑' j, w j) * ((m / x) ^ 2 * Real.log 2) := by
     rw [← tsum_mul_right]
     exact hSummable_lhs.tsum_le_tsum hterm_le hSummable_rhs
   have hsum_w : ∑' j, w j = 1 - w0 := by linarith
@@ -729,7 +735,7 @@ theorem liu_universal_ceiling_infinite_pointwise
     have hL : m * (γ * (x / m) * binEnt x) = γ * (x * binEnt x) := by field_simp [ne_of_gt hm0]
     have hR : m * ((γ / (2 * m)) * binEnt (x ^ 2) + (1 - γ / (2 * m)) * Real.log 2)
         = (γ / 2) * binEnt (x ^ 2) + (m - γ / 2) * Real.log 2 := by
-      field_simp [ne_of_gt hm0]; ring
+      field_simp [ne_of_gt hm0]; all_goals try ring
     linarith
   have hlog2 : 0 < Real.log 2 := Real.log_pos (by norm_num)
   have htarget :
@@ -738,17 +744,17 @@ theorem liu_universal_ceiling_infinite_pointwise
     have hrew :
         γ * (1 / 2 + (x * binEnt x - (1 / 2) * binEnt (x ^ 2)) / Real.log 2) * Real.log 2
         = (γ / 2) * Real.log 2 + γ * (x * binEnt x) - (γ / 2) * binEnt (x ^ 2) := by
-      field_simp [ne_of_gt hlog2]; ring
+      field_simp [ne_of_gt hlog2]; all_goals try ring
     rw [hrew]
     linarith
   exact le_of_mul_le_mul_right htarget hlog2
 
 theorem liu_universal_ceiling_infinite_unconditional
-    {ι : Type*} {m γ w0 : ℝ} {w : ι → ℝ} {Π : ι → Protocol}
+    {ι : Type*} {m γ w0 : ℝ} {w : ι → ℝ} {prot : ι → Protocol}
     (hm0 : 0 < m) (hγ : 1 < γ)
     (hw0 : 0 ≤ w0) (hw : ∀ j, 0 ≤ w j)
     (hw_sum : Summable w) (hsum : w0 + ∑' j, w j = 1)
-    (hLiu : SatisfiesLiuCriterionInfinite m γ w0 w Π)
+    (hLiu : SatisfiesLiuCriterionInfinite m γ w0 w prot)
     {x : ℝ} (hx0 : 0 < x) (hx1 : x ≤ 1)
     (hval_pos : 0 < 1 / 2 + (x * binEnt x - (1 / 2) * binEnt (x ^ 2)) / Real.log 2)
     (hval_le_x : 1 / 2 + (x * binEnt x - (1 / 2) * binEnt (x ^ 2)) / Real.log 2 ≤ x) :

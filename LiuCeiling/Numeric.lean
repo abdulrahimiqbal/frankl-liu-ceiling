@@ -34,7 +34,7 @@ private theorem hasDerivAt_log_atanh {u : ℝ} (hu : |u| < 1) :
   have hlog := hq.log (ne_of_gt (div_pos h1 h2))
   convert hlog using 1
   field_simp [ne_of_gt h1, ne_of_gt h2]
-  ring
+  all_goals try ring
 
 private theorem hasDerivAt_atanhPoly5 (u : ℝ) :
     HasDerivAt atanhPoly5 (2 * (1 + u ^ 2 + u ^ 4 + u ^ 6 + u ^ 8)) u := by
@@ -69,7 +69,7 @@ private theorem log_atanh_ge_poly5 {u : ℝ} (hu0 : 0 ≤ u) (hu1 : u < 1) :
     have h1mt2 : 1 - t ^ 2 ≠ 0 := by nlinarith [ht.1, ht.2]
     convert (hasDerivAt_log_atanh habs).sub (hasDerivAt_atanhPoly5 t) using 1
     field_simp [h1mt2]
-    ring
+    all_goals try ring
   have hmono : MonotoneOn f (Set.Icc 0 u) := by
     apply monotoneOn_of_deriv_nonneg (convex_Icc 0 u)
     · exact fun t ht => (hdiff t ht).continuousAt.continuousWithinAt
@@ -100,8 +100,7 @@ private theorem log_atanh_le_poly5 {u : ℝ} (hu0 : 0 ≤ u) (hu1 : u < 1) :
     convert hdg using 1
     dsimp [C]
     field_simp [ne_of_gt h1mu2, ne_of_gt h1mt2]
-    norm_num
-    ring
+    all_goals (try norm_num; try ring)
   have hmono : MonotoneOn g (Set.Icc 0 u) := by
     apply monotoneOn_of_deriv_nonneg (convex_Icc 0 u)
     · exact fun t ht => (hdiff t ht).continuousAt.continuousWithinAt
@@ -129,7 +128,7 @@ private theorem log_atanh_ge_poly6 {u : ℝ} (hu0 : 0 ≤ u) (hu1 : u < 1) :
     have h1mt2 : 1 - t ^ 2 ≠ 0 := by nlinarith [ht.1, ht.2]
     convert (hasDerivAt_log_atanh habs).sub (hasDerivAt_atanhPoly6 t) using 1
     field_simp [h1mt2]
-    ring
+    all_goals try ring
   have hmono : MonotoneOn f (Set.Icc 0 u) := by
     apply monotoneOn_of_deriv_nonneg (convex_Icc 0 u)
     · exact fun t ht => (hdiff t ht).continuousAt.continuousWithinAt
@@ -160,8 +159,7 @@ private theorem log_atanh_le_poly6 {u : ℝ} (hu0 : 0 ≤ u) (hu1 : u < 1) :
     convert hdg using 1
     dsimp [C]
     field_simp [ne_of_gt h1mu2, ne_of_gt h1mt2]
-    norm_num
-    ring
+    all_goals (try norm_num; try ring)
   have hmono : MonotoneOn g (Set.Icc 0 u) := by
     apply monotoneOn_of_deriv_nonneg (convex_Icc 0 u)
     · exact fun t ht => (hdiff t ht).continuousAt.continuousWithinAt
@@ -265,7 +263,7 @@ theorem ceiling_witness_gt :
           (1 / 2) * (1 - x0) ^ 2 * Real.log (30909 / 25000 : ℝ) -
           (1 / 2) * (1 - x0 ^ 2) * Real.log (200000 / 169091 : ℝ)) / Real.log 2 := by
     field_simp [ne_of_gt hlog2_pos]
-    ring
+    all_goals try ring
   rw [hrew]
   apply div_pos _ hlog2_pos
   have hc1 : (0 : ℝ) < 1 / 2 + (1 / 2) * (1 - x0 ^ 2) - (1 - x0) ^ 2 - 61711474 / 100000000 := by
@@ -371,10 +369,10 @@ combination of the independent protocol and arbitrary conditionally i.i.d. proto
 `c < 0.38288526` (tightening Costa & Sadhu `arXiv:2610.02295` Proposition 7.2 from `0.400361...`
 to within `3.5 × 10⁻¹¹` of the exact sharp limit `0.382885259966798...`). -/
 theorem liu_universal_ceiling_numeric
-    {N : ℕ} {m γ w0 : ℝ} {w : Fin N → ℝ} {Π : Fin N → Protocol}
+    {N : ℕ} {m γ w0 : ℝ} {w : Fin N → ℝ} {prot : Fin N → Protocol}
     (hm0 : 0 < m) (hγ : 1 < γ)
     (hw0 : 0 ≤ w0) (hw : ∀ j, 0 ≤ w j) (hsum : w0 + ∑ j, w j = 1)
-    (hLiu : SatisfiesLiuCriterion m γ w0 w Π) :
+    (hLiu : SatisfiesLiuCriterion m γ w0 w prot) :
     1 - m < (38288526 / 100000000 : ℝ) := by
   have hgt := ceiling_witness_gt
   have hle := ceiling_witness_le_x0
@@ -388,11 +386,11 @@ theorem liu_universal_ceiling_numeric
 Same sharp bound `1 - m < 0.38288526` for any (possibly countably infinite) convex
 combination of conditionally i.i.d. protocols in Liu's Proposition 3. -/
 theorem liu_universal_ceiling_infinite_numeric
-    {ι : Type*} {m γ w0 : ℝ} {w : ι → ℝ} {Π : ι → Protocol}
+    {ι : Type*} {m γ w0 : ℝ} {w : ι → ℝ} {prot : ι → Protocol}
     (hm0 : 0 < m) (hγ : 1 < γ)
     (hw0 : 0 ≤ w0) (hw : ∀ j, 0 ≤ w j)
     (hw_sum : Summable w) (hsum : w0 + ∑' j, w j = 1)
-    (hLiu : SatisfiesLiuCriterionInfinite m γ w0 w Π) :
+    (hLiu : SatisfiesLiuCriterionInfinite m γ w0 w prot) :
     1 - m < (38288526 / 100000000 : ℝ) := by
   have hgt := ceiling_witness_gt
   have hle := ceiling_witness_le_x0
