@@ -179,7 +179,7 @@ In~\cite[Proposition~7.2]{costasadhu}, the test measures $(1-\eta)\delta_1 + \et
 
 \section{Formal Verification in Lean~4}
 
-Theorem~\ref{thm:main}—both for finite protocol mixtures (\texttt{SatisfiesLiuCriterion}) and arbitrary summable mixtures (\texttt{SatisfiesLiuCriterionInfinite})—has been formalized in Lean~4 (\texttt{v4.36.0}, Mathlib \texttt{v4.36.0}) with zero \texttt{sorry}s and zero custom axioms (audited via \texttt{\#print axioms} to depend solely on \texttt{propext}, \texttt{Classical.choice}, and \texttt{Quot.sound}).
+Theorem~\ref{thm:main}—both for finite protocol mixtures (\texttt{SatisfiesLiuCriterion}) and arbitrary summable mixtures (\texttt{SatisfiesLiuCriterionInfinite})—has been formally verified in Lean~4 (\texttt{v4.36.0}, Mathlib \texttt{v4.36.0}) with zero \texttt{sorry}s and zero custom axioms (audited via \texttt{\#print axioms} to depend solely on \texttt{propext}, \texttt{Classical.choice}, and \texttt{Quot.sound}). The complete Lean~4 source code and automated CI verification workflow are publicly archived at \url{https://github.com/abdulrahimiqbal/frankl-liu-ceiling}.
 
 To certify the numerical ceiling rigorously inside Lean~4 without external interval-arithmetic axioms, we use the exact algebraic simplification (valid for $x \in (0,1)$)
 \[
