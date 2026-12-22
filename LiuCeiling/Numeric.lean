@@ -34,7 +34,8 @@ private theorem hasDerivAt_log_atanh {u : ℝ} (hu : |u| < 1) :
   · ext y
     simp [Pi.div_apply]
   · dsimp [Pi.div_apply]
-    field_simp [ne_of_gt h1, ne_of_gt h2]
+    have h12 : (1 : ℝ) - u ^ 2 ≠ 0 := by nlinarith
+    field_simp [ne_of_gt h1, ne_of_gt h2, h12]
     ring
 
 private theorem hasDerivAt_atanhPoly5 (u : ℝ) :
