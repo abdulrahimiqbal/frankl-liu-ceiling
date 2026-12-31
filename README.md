@@ -1,5 +1,7 @@
 # Sharp Universal Ceiling of Liu's Conditionally i.i.d. Framework for Frankl's Union-Closed Sets Conjecture
 
+> **Rolu Labs Research** · Formal Mathematics Catalog: [rolulabs.xyz/research/formal-math](https://rolulabs.xyz/research/formal-math)
+
 This repository contains the **zero-`sorry` Lean 4 formalization** (`leanprover/lean4:v4.36.0` + Mathlib `v4.36.0`) and **arXiv manuscript** proving the **Sharp Universal Ceiling Theorem** for Liu's conditionally i.i.d. one-coordinate framework (`Proposition 3` in Liu 2025; Costa & Sadhu `arXiv:2610.02295`, Oct 2026).
 
 ## Main Result
